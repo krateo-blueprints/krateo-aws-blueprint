@@ -29,6 +29,6 @@ keywords:
 sources:
   - https://github.com/krateo-blueprints/krateo-aws-blueprint
 annotations:
-  krateo.io/category: "network"
+  krateo.io/category: "compute"
   krateo.io/maturity: "beta"
   krateoSupportedVersion: "2.7.0"
