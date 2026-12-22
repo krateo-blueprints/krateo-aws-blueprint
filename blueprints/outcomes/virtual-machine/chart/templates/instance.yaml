@@ -1,0 +1,56 @@
+{{- /*
+An older ACK EC2 operator doesn't know securityGroupRefs, and Kubernetes drops an unknown field without an error: the machine
+would be created without its firewall. So look at the installed definition and refuse. `helm template` sees no cluster: no check.
+*/ -}}
+{{- $crd := lookup "apiextensions.k8s.io/v1" "CustomResourceDefinition" "" "instances.ec2.services.k8s.aws" -}}
+{{- if $crd -}}
+{{- $known := false -}}
+{{- range $crd.spec.versions -}}
+{{- if and (eq .name "v1alpha1") (hasKey (dig "schema" "openAPIV3Schema" "properties" "spec" "properties" (dict) .) "securityGroupRefs") -}}
+{{- $known = true -}}
+{{- end -}}
+{{- end -}}
+{{- if not $known -}}
+{{- fail "the ACK EC2 operator in this cluster is too old to attach the machine's firewall: ask your platform team to install version 1.25.0 or later" -}}
+{{- end -}}
+{{- end -}}
+{{- include "vm.refuseChanges" . -}}
+{{- $n := include "vm.name" . -}}
+{{- $key := required "sshPublicKey is required: the public half of your SSH key" .Values.sshPublicKey -}}
+{{- $types := dict "small" "t3.small" "medium" "t3.large" "large" "t3.xlarge" -}}
+{{- /* AWS resolves these public parameters to the vendor's current image when the machine is created. */ -}}
+{{- $images := dict
+  "ubuntu-24.04" "/aws/service/canonical/ubuntu/server/24.04/stable/current/amd64/hvm/ebs-gp3/ami-id"
+  "amazon-linux-2023" "/aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64" -}}
+{{- $roots := dict "ubuntu-24.04" "/dev/sda1" "amazon-linux-2023" "/dev/xvda" -}}
+apiVersion: ec2.services.k8s.aws/v1alpha1
+kind: Instance
+metadata:
+  name: {{ $n }}
+  namespace: {{ .Release.Namespace }}
+  annotations:
+    services.k8s.aws/region: {{ .Values.region | quote }}
+    {{- include "vm.createdWith" . | nindent 4 }}
+  {{- include "vm.labels" . | nindent 2 }}
+spec:
+  imageID: {{ printf "resolve:ssm:%s" (get $images .Values.operatingSystem) | quote }}
+  instanceType: {{ get $types .Values.size }}
+  subnetRef:
+    from:
+      name: {{ $n }}
+  securityGroupRefs:
+    - from:
+        name: {{ $n }}
+  metadataOptions:
+    httpEndpoint: enabled
+    httpTokens: required
+    httpPutResponseHopLimit: 1
+  blockDeviceMappings:
+    - deviceName: {{ get $roots .Values.operatingSystem }}
+      ebs:
+        volumeSize: {{ int .Values.diskGiB }}
+        volumeType: gp3
+        encrypted: true
+        deleteOnTermination: true
+  userData: {{ printf "#cloud-config\nssh_authorized_keys:\n  - %s\n" $key | b64enc }}
+  {{- include "vm.tags" . | nindent 2 }}

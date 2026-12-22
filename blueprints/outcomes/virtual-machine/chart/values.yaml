@@ -1,0 +1,6 @@
+# sshPublicKey and allowedCidr have no default on purpose: who can reach the machine is the person's decision.
+# They are checked in templates/_helpers.tpl, not by a root-level `required`, which would bind every Composition.
+region: eu-central-1
+operatingSystem: ubuntu-24.04
+size: small
+diskGiB: 20

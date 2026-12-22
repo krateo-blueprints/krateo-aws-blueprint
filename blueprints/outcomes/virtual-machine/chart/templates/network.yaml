@@ -1,0 +1,82 @@
+{{- $n := include "vm.name" . -}}
+{{- $cidr := include "vm.cidr" . -}}
+apiVersion: ec2.services.k8s.aws/v1alpha1
+kind: VPC
+metadata:
+  name: {{ $n }}
+  {{- include "vm.meta" . | nindent 2 }}
+spec:
+  cidrBlocks:
+    - 10.0.0.0/24
+  enableDNSHostnames: true
+  enableDNSSupport: true
+  {{- include "vm.tags" . | nindent 2 }}
+---
+apiVersion: ec2.services.k8s.aws/v1alpha1
+kind: InternetGateway
+metadata:
+  name: {{ $n }}
+  {{- include "vm.meta" . | nindent 2 }}
+spec:
+  vpcRef:
+    from:
+      name: {{ $n }}
+  {{- include "vm.tags" . | nindent 2 }}
+---
+apiVersion: ec2.services.k8s.aws/v1alpha1
+kind: RouteTable
+metadata:
+  name: {{ $n }}
+  {{- include "vm.meta" . | nindent 2 }}
+spec:
+  vpcRef:
+    from:
+      name: {{ $n }}
+  routes:
+    - destinationCIDRBlock: 0.0.0.0/0
+      gatewayRef:
+        from:
+          name: {{ $n }}
+  {{- include "vm.tags" . | nindent 2 }}
+---
+apiVersion: ec2.services.k8s.aws/v1alpha1
+kind: Subnet
+metadata:
+  name: {{ $n }}
+  {{- include "vm.meta" . | nindent 2 }}
+spec:
+  vpcRef:
+    from:
+      name: {{ $n }}
+  cidrBlock: 10.0.0.0/26
+  mapPublicIPOnLaunch: true
+  routeTableRefs:
+    - from:
+        name: {{ $n }}
+  {{- include "vm.tags" . | nindent 2 }}
+---
+apiVersion: ec2.services.k8s.aws/v1alpha1
+kind: SecurityGroup
+metadata:
+  name: {{ $n }}
+  {{- include "vm.meta" . | nindent 2 }}
+spec:
+  # AWS refuses a group name that begins with "sg-", and a person may call a machine that.
+  name: {{ printf "vm-%s" $n }}
+  description: SSH from the range named in the composition
+  vpcRef:
+    from:
+      name: {{ $n }}
+  ingressRules:
+    - ipProtocol: tcp
+      fromPort: 22
+      toPort: 22
+      ipRanges:
+        - cidrIP: {{ $cidr | quote }}
+          description: SSH
+  egressRules:
+    - ipProtocol: "-1"
+      ipRanges:
+        - cidrIP: 0.0.0.0/0
+          description: All outgoing traffic
+  {{- include "vm.tags" . | nindent 2 }}
