@@ -1,3 +1,19 @@
+{{- /*
+An older ACK EC2 operator doesn't know securityGroupRefs, and Kubernetes drops an unknown field without an error: the machine
+would be created without its firewall. So look at the installed definition and refuse. `helm template` sees no cluster: no check.
+*/ -}}
+{{- $crd := lookup "apiextensions.k8s.io/v1" "CustomResourceDefinition" "" "instances.ec2.services.k8s.aws" -}}
+{{- if $crd -}}
+{{- $known := false -}}
+{{- range $crd.spec.versions -}}
+{{- if and (eq .name "v1alpha1") (hasKey (dig "schema" "openAPIV3Schema" "properties" "spec" "properties" (dict) .) "securityGroupRefs") -}}
+{{- $known = true -}}
+{{- end -}}
+{{- end -}}
+{{- if not $known -}}
+{{- fail "the ACK EC2 operator in this cluster is too old to attach the machine's firewall: ask your platform team to install version 1.25.0 or later" -}}
+{{- end -}}
+{{- end -}}
 {{- $n := include "vm.name" . -}}
 {{- $key := required "sshPublicKey is required: the public half of your SSH key" .Values.sshPublicKey -}}
 {{- $types := dict "small" "t3.small" "medium" "t3.large" "large" "t3.xlarge" -}}

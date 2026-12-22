@@ -2,7 +2,7 @@
 
 A Linux machine on AWS that you can log in to over SSH, from one short form.
 
-**Status: alpha, not yet proven on AWS.** The chart renders and its fields match the ACK ec2 controller v1.28.0
+**Status: alpha, not yet proven on AWS.** The chart renders and its fields match the ACK EC2 operator v1.28.0
 CRDs. It has not been created and deleted in a real account yet. Do not release it as an outcome before that.
 
 ## What you get
@@ -24,9 +24,9 @@ CRDs. It has not been created and deleted in a real account yet. Do not release 
 
 ## Before you install
 
-- The ACK ec2 controller, version 1.25.0 or later. Older versions don't know `Instance.spec.securityGroupRefs`,
+- The ACK EC2 operator, version 1.25.0 or later. Older versions don't know `Instance.spec.securityGroupRefs`,
   so they can't attach the firewall this blueprint creates.
-- AWS credentials for that controller. Besides EC2 they need `ssm:GetParameters`, because AWS looks up the vendor's
+- AWS credentials for that operator. Besides EC2 they need `ssm:GetParameters`, because AWS looks up the vendor's
   current image when the machine is created.
 
 ## Log in
