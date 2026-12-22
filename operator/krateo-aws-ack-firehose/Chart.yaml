@@ -38,3 +38,13 @@ dependencies:
     repository: oci://public.ecr.aws/aws-controllers-k8s
 annotations:
   krateoSupportedVersion: "2.7.0"
+  # What the Marketplace shows (krateo-blueprints/charts PUBLISHING.md rule 25).
+  krateo.io/kind: operator
+  krateo.io/display-name: "Amazon Data Firehose"
+  krateo.io/manages: aws
+  # The app.kubernetes.io/name of the operator's Deployment.
+  krateo.io/provides-component: firehose-chart
+  krateo.io/definitions-chart: krateo-aws-ack-firehose-crds
+  krateo.io/requires-firehose-chart-crd: '>= 0.10.0'
+  krateo.io/requires-crd: deliverystreams.firehose.services.k8s.aws
+  krateo.io/setup: "Create a Secret with an AWS credentials file in the operator's namespace and name it in the form, or use an IAM role for its service account. Set the AWS region too."

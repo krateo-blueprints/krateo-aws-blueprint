@@ -24,6 +24,7 @@ type operatorList struct {
 type operatorData struct {
 	Service      string // s3
 	ServiceTitle string // S3
+	DisplayName  string // Amazon S3
 	ChartName    string // krateo-aws-ack-s3
 	DepName      string // s3-chart  (the upstream chart's own metadata.name)
 	DepRepo      string // oci://public.ecr.aws/aws-controllers-k8s
@@ -35,6 +36,7 @@ type operatorData struct {
 	Probe            string // buckets.s3.services.k8s.aws: the definition whose version the operator checks
 	Marker           string // name of the cluster-wide object that marks an installation
 	Operator         bool
+	RequiresCRD      string // every definition the operator serves, for krateo.io/requires-crd
 }
 
 // depAlias is the Helm dependency alias every wrapper uses, and the single reason the 67 wrappers
@@ -89,6 +91,7 @@ func operatorDataFor(service, version string) operatorData {
 	return operatorData{
 		Service:      service,
 		ServiceTitle: operatorTitles[service],
+		DisplayName:  displayName(service),
 		ChartName:    operatorChartName(service),
 		DepName:      service + "-chart",
 		DepRepo:      ackChartRepo,
@@ -129,6 +132,7 @@ func runOperators(listPath, outRoot string, fetch, doLint bool) error {
 			return err
 		}
 		data.Probe = names[0]
+		data.RequiresCRD = strings.Join(names, ", ")
 		dir := filepath.Join(outRoot, data.ChartName)
 		if err := writeOperator(dir, data); err != nil {
 			return fmt.Errorf("%s: %w", data.ChartName, err)

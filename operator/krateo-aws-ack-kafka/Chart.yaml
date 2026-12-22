@@ -38,3 +38,13 @@ dependencies:
     repository: oci://public.ecr.aws/aws-controllers-k8s
 annotations:
   krateoSupportedVersion: "2.7.0"
+  # What the Marketplace shows (krateo-blueprints/charts PUBLISHING.md rule 25).
+  krateo.io/kind: operator
+  krateo.io/display-name: "Amazon MSK (Kafka)"
+  krateo.io/manages: aws
+  # The app.kubernetes.io/name of the operator's Deployment.
+  krateo.io/provides-component: kafka-chart
+  krateo.io/definitions-chart: krateo-aws-ack-kafka-crds
+  krateo.io/requires-kafka-chart-crd: '>= 1.16.0'
+  krateo.io/requires-crd: clusters.kafka.services.k8s.aws, configurations.kafka.services.k8s.aws, serverlessclusters.kafka.services.k8s.aws, vpcconnections.kafka.services.k8s.aws
+  krateo.io/setup: "Create a Secret with an AWS credentials file in the operator's namespace and name it in the form, or use an IAM role for its service account. Set the AWS region too."

@@ -70,3 +70,35 @@ var operatorTitles = map[string]string{
 	"ssm":                     "Systems Manager",
 	"wafv2":                   "WAF",
 }
+
+// awsNamed are the services AWS calls "AWS ..."; the others are "Amazon ...".
+var awsNamed = map[string]bool{
+	"acm":                     true,
+	"acmpca":                  true,
+	"applicationautoscaling":  true,
+	"backup":                  true,
+	"cloudtrail":              true,
+	"codeartifact":            true,
+	"dms":                     true,
+	"elbv2":                   true,
+	"glue":                    true,
+	"iam":                     true,
+	"kms":                     true,
+	"lambda":                  true,
+	"networkfirewall":         true,
+	"organizations":           true,
+	"ram":                     true,
+	"recyclebin":              true,
+	"secretsmanager":          true,
+	"sfn":                     true,
+	"ssm":                     true,
+	"wafv2":                   true,
+}
+
+// displayName is the title in the Marketplace, for example "Amazon EC2".
+func displayName(service string) string {
+	if awsNamed[service] {
+		return "AWS " + operatorTitles[service]
+	}
+	return "Amazon " + operatorTitles[service]
+}

@@ -38,3 +38,13 @@ dependencies:
     repository: oci://public.ecr.aws/aws-controllers-k8s
 annotations:
   krateoSupportedVersion: "2.7.0"
+  # What the Marketplace shows (krateo-blueprints/charts PUBLISHING.md rule 25).
+  krateo.io/kind: operator
+  krateo.io/display-name: "Amazon Route 53"
+  krateo.io/manages: aws
+  # The app.kubernetes.io/name of the operator's Deployment.
+  krateo.io/provides-component: route53-chart
+  krateo.io/definitions-chart: krateo-aws-ack-route53-crds
+  krateo.io/requires-route53-chart-crd: '>= 1.10.0'
+  krateo.io/requires-crd: healthchecks.route53.services.k8s.aws, hostedzones.route53.services.k8s.aws, recordsets.route53.services.k8s.aws
+  krateo.io/setup: "Create a Secret with an AWS credentials file in the operator's namespace and name it in the form, or use an IAM role for its service account. Set the AWS region too."

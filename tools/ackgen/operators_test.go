@@ -277,7 +277,7 @@ func TestGeneratorIsDeterministic(t *testing.T) {
 // of its kind on removal, and one from another release brings back the silent loss of fields.
 func TestDefinitionsAreKeptAndMatchTheirOperator(t *testing.T) {
 	l := loadPins(t)
-	versions := map[string]string{sharedDefinitions: ""}
+	versions := map[string]string{sharedDefinitions: sharedVersion(l)}
 	for _, c := range l.Controllers {
 		versions[definitionsChartName(c.Service)] = c.Version
 	}

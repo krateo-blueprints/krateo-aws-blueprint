@@ -73,7 +73,11 @@ jobs:
             # values.schema.json against values.yaml. For a wrapper it also enforces the UPSTREAM
             # chart's own schema against the values we forward, which the wrapper cannot check
             # itself. It fails the build.
-            helm template release "${chart}" >/dev/null || rc=1
+            helm template release "${chart}" --include-crds > "${RUNNER_TEMP}/render.yaml" || rc=1
+            # What the Marketplace reads (krateo-blueprints/charts PUBLISHING.md rule 25), held to the render.
+            if grep -qE 'krateo.io/kind: (operator|definitions)' "${chart}/Chart.yaml"; then
+              python3 .github/scripts/check_marketplace.py "${chart}/Chart.yaml" .github/scripts/marketplace.yaml "${RUNNER_TEMP}/render.yaml" || rc=1
+            fi
             # `helm lint` is informational only: its built-in Kubernetes-Kind heuristics produce
             # false positives on CRD-backed custom resources whose Kind collides with a core kind
             # (e.g. the ACK apigateway "Deployment"), so it must not fail the build.
