@@ -8,7 +8,10 @@ marks who is installed, and it goes away with its installation. `helm template` 
 {{- $a := $found.metadata.annotations | default dict }}
 {{- $owner := printf "%s/%s" (index $a "meta.helm.sh/release-namespace" | default "unknown") (index $a "meta.helm.sh/release-name" | default "unknown") }}
 {{- if ne $owner $me }}
-{{- fail (printf "krateo-aws-ack-kafka-crds is already installed in this cluster (namespace/installation: %s). One is enough for the whole cluster: use that one and delete this one" $owner) }}
+{{- $l := $found.metadata.labels | default dict }}
+{{- $by := printf "by the Helm release %s" $owner }}
+{{- with index $l "krateo.io/composition-name" }}{{ $by = printf "by the composition %s in the namespace %s" . (index $l "krateo.io/composition-namespace" | default "unknown") }}{{ end }}
+{{- fail (printf "krateo-aws-ack-kafka-crds is already installed in this cluster, %s. One is enough for the whole cluster: use that one and delete this one" $by) }}
 {{- end }}
 {{- end }}
 apiVersion: rbac.authorization.k8s.io/v1

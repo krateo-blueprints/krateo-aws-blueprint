@@ -62,6 +62,9 @@ func TestPinListIsWellFormed(t *testing.T) {
 		if c.Service != strings.ToLower(c.Service) {
 			t.Errorf("service %q is not lowercase; it becomes part of a chart name and an OCI path", c.Service)
 		}
+		if operatorTitles[c.Service] == "" {
+			t.Errorf("service %s has no title in titles.go", c.Service)
+		}
 		if strings.ContainsAny(c.Version, "v ") {
 			t.Errorf("service %s: version %q should be a bare semver with no leading v", c.Service, c.Version)
 		}

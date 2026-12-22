@@ -8,10 +8,10 @@ also kube-system, which every cluster has: then there is no check.
 {{- if $crd }}
 {{- $have := index ($crd.metadata.annotations | default dict) "krateo.io/definitions-version" | default "" }}
 {{- if not $have }}
-{{- fail (printf "the ACK Dms definitions in this cluster have no known version, and this operator needs %s: install krateo-aws-ack-dms-crds first" $need) }}
+{{- fail (printf "the ACK Database Migration Service definitions in this cluster have no known version, and this operator needs %s: install krateo-aws-ack-dms-crds first" $need) }}
 {{- else if semverCompare (printf "< %s" $need) $have }}
-{{- fail (printf "the ACK Dms definitions in this cluster are version %s, and this operator needs %s: update krateo-aws-ack-dms-crds first" $have $need) }}
+{{- fail (printf "the ACK Database Migration Service definitions in this cluster are version %s, and this operator needs %s: update krateo-aws-ack-dms-crds first" $have $need) }}
 {{- end }}
 {{- else if lookup "v1" "Namespace" "" "kube-system" }}
-{{- fail (printf "the ACK Dms definitions are missing in this cluster: install krateo-aws-ack-dms-crds first, for version %s" $need) }}
+{{- fail (printf "the ACK Database Migration Service definitions are missing in this cluster: install krateo-aws-ack-dms-crds first, for version %s" $need) }}
 {{- end }}

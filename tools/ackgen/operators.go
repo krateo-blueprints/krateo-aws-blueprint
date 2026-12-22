@@ -88,7 +88,7 @@ func loadOperatorList(path string) (*operatorList, error) {
 func operatorDataFor(service, version string) operatorData {
 	return operatorData{
 		Service:      service,
-		ServiceTitle: titleCaseService(service),
+		ServiceTitle: operatorTitles[service],
 		ChartName:    operatorChartName(service),
 		DepName:      service + "-chart",
 		DepRepo:      ackChartRepo,
