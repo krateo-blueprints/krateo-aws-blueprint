@@ -3,3 +3,5 @@
 .git
 .gitignore
 *.md
+# CI-only values; PUBLISHING.md keeps them out of the package.
+ci/
