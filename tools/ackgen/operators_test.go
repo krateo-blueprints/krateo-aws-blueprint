@@ -232,12 +232,10 @@ func TestGeneratorIsDeterministic(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, c := range l.Controllers {
-		data := operatorDataFor(c.Service, c.Version)
-		names, err := definitionNames(operatorRoot, data.DefinitionsChart)
+		data, err := operatorDataFor(operatorRoot, c.Service, c.Version)
 		if err != nil {
 			t.Fatal(err)
 		}
-		data.Probe = names[0]
 		if err := writeOperator(filepath.Join(tmp, data.ChartName), data); err != nil {
 			t.Fatal(err)
 		}

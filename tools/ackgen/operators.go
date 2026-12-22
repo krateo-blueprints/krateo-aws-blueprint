@@ -89,8 +89,16 @@ func loadOperatorList(path string) (*operatorList, error) {
 	return &l, nil
 }
 
-// operatorDataFor builds the template context for one service.
-func operatorDataFor(service, version string) operatorData {
+// operatorDataFor builds the template context for one service. It reads the names of the definitions from root.
+func operatorDataFor(root, service, version string) (operatorData, error) {
+	own, err := definitionNames(root, definitionsChartName(service))
+	if err != nil {
+		return operatorData{}, err
+	}
+	shared, err := definitionNames(root, sharedDefinitions)
+	if err != nil {
+		return operatorData{}, err
+	}
 	return operatorData{
 		Service:      service,
 		ServiceTitle: operatorTitles[service],
@@ -103,7 +111,9 @@ func operatorDataFor(service, version string) operatorData {
 		Namespace:    operatorNamespace,
 
 		DefinitionsChart: definitionsChartName(service),
-	}
+		Probe:            own[0],
+		RequiresCRD:      strings.Join(append(own, shared...), ", "),
+	}, nil
 }
 
 func definitionsChartName(service string) string { return operatorChartName(service) + "-crds" }
@@ -128,18 +138,11 @@ func runOperators(listPath, outRoot string, fetch, doLint bool) error {
 	if err := writeDefinitions(filepath.Join(outRoot, sharedDefinitions), operatorData{DepVersion: sharedVersion(list), Namespace: operatorNamespace}); err != nil {
 		return err
 	}
-	shared, err := definitionNames(outRoot, sharedDefinitions)
-	if err != nil {
-		return err
-	}
 	for _, c := range list.Controllers {
-		data := operatorDataFor(c.Service, c.Version)
-		names, err := definitionNames(outRoot, data.DefinitionsChart)
+		data, err := operatorDataFor(outRoot, c.Service, c.Version)
 		if err != nil {
 			return err
 		}
-		data.Probe = names[0]
-		data.RequiresCRD = strings.Join(append(names, shared...), ", ")
 		dir := filepath.Join(outRoot, data.ChartName)
 		if err := writeOperator(dir, data); err != nil {
 			return fmt.Errorf("%s: %w", data.ChartName, err)
