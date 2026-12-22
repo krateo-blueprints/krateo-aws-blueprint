@@ -4,6 +4,7 @@ kind: CustomResourceDefinition
 metadata:
   annotations:
     helm.sh/resource-policy: keep
+    krateo.io/definitions-chart: krateo-aws-ack-opensearchservice-crds
     krateo.io/definitions-version: "1.11.1"
     controller-gen.kubebuilder.io/version: v0.19.0
   name: domains.opensearchservice.services.k8s.aws

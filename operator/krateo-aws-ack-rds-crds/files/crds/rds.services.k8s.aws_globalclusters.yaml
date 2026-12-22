@@ -4,6 +4,7 @@ kind: CustomResourceDefinition
 metadata:
   annotations:
     helm.sh/resource-policy: keep
+    krateo.io/definitions-chart: krateo-aws-ack-rds-crds
     krateo.io/definitions-version: "1.16.1"
     controller-gen.kubebuilder.io/version: v0.19.0
   name: globalclusters.rds.services.k8s.aws

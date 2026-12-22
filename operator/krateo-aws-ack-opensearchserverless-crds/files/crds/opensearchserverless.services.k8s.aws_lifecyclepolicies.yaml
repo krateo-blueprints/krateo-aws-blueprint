@@ -4,6 +4,7 @@ kind: CustomResourceDefinition
 metadata:
   annotations:
     helm.sh/resource-policy: keep
+    krateo.io/definitions-chart: krateo-aws-ack-opensearchserverless-crds
     krateo.io/definitions-version: "1.8.0"
     controller-gen.kubebuilder.io/version: v0.19.0
   name: lifecyclepolicies.opensearchserverless.services.k8s.aws

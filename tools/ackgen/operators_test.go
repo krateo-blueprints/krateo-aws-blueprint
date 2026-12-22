@@ -309,6 +309,9 @@ func TestDefinitionsAreKeptAndMatchTheirOperator(t *testing.T) {
 			if crd.Metadata.Annotations["helm.sh/resource-policy"] != "keep" {
 				t.Errorf("%s is not kept on removal", f)
 			}
+			if got := crd.Metadata.Annotations[chartAnnotation]; got != chart {
+				t.Errorf("%s: %s is %q, want %q", f, chartAnnotation, got, chart)
+			}
 			if got := crd.Metadata.Annotations[versionAnnotation]; got != version {
 				t.Errorf("%s: %s is %q, want %q", f, versionAnnotation, got, version)
 			}

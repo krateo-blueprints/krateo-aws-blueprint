@@ -4,6 +4,7 @@ kind: CustomResourceDefinition
 metadata:
   annotations:
     helm.sh/resource-policy: keep
+    krateo.io/definitions-chart: krateo-aws-ack-s3-crds
     krateo.io/definitions-version: "1.17.0"
     controller-gen.kubebuilder.io/version: v0.19.0
   name: buckets.s3.services.k8s.aws
