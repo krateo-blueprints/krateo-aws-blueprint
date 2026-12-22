@@ -228,7 +228,7 @@ func TestGeneratorIsDeterministic(t *testing.T) {
 	l := loadPins(t)
 	tmp := t.TempDir()
 	want := map[string][]struct{ tmpl, dst string }{sharedDefinitions: definitionsFiles}
-	if err := writeDefinitions(filepath.Join(tmp, sharedDefinitions), operatorData{DepVersion: sharedVersion(l)}); err != nil {
+	if err := writeDefinitions(filepath.Join(tmp, sharedDefinitions), operatorData{DepVersion: sharedVersion(l), Namespace: operatorNamespace}); err != nil {
 		t.Fatal(err)
 	}
 	for _, c := range l.Controllers {

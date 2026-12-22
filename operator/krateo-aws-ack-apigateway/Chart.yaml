@@ -42,9 +42,11 @@ annotations:
   krateo.io/kind: operator
   krateo.io/display-name: "Amazon API Gateway (REST)"
   krateo.io/manages: aws
+  # The one namespace this chart belongs in.
+  krateo.io/install-namespace: ack-system
   # The app.kubernetes.io/name of the operator's Deployment.
   krateo.io/provides-component: apigateway-chart
   krateo.io/definitions-chart: krateo-aws-ack-apigateway-crds
   krateo.io/requires-apigateway-chart-crd: '>= 1.13.0'
-  krateo.io/requires-crd: apiintegrationresponses.apigateway.services.k8s.aws, apikeys.apigateway.services.k8s.aws, apimethodresponses.apigateway.services.k8s.aws, authorizers.apigateway.services.k8s.aws, deployments.apigateway.services.k8s.aws, integrations.apigateway.services.k8s.aws, methods.apigateway.services.k8s.aws, resources.apigateway.services.k8s.aws, restapis.apigateway.services.k8s.aws, stages.apigateway.services.k8s.aws, vpclinks.apigateway.services.k8s.aws
+  krateo.io/requires-crd: apiintegrationresponses.apigateway.services.k8s.aws, apikeys.apigateway.services.k8s.aws, apimethodresponses.apigateway.services.k8s.aws, authorizers.apigateway.services.k8s.aws, deployments.apigateway.services.k8s.aws, integrations.apigateway.services.k8s.aws, methods.apigateway.services.k8s.aws, resources.apigateway.services.k8s.aws, restapis.apigateway.services.k8s.aws, stages.apigateway.services.k8s.aws, vpclinks.apigateway.services.k8s.aws, adoptedresources.services.k8s.aws, fieldexports.services.k8s.aws, iamroleselectors.services.k8s.aws
   krateo.io/setup: "Create a Secret with an AWS credentials file in the operator's namespace and name it in the form, or use an IAM role for its service account. Set the AWS region too."

@@ -42,6 +42,8 @@ annotations:
   krateo.io/kind: operator
   krateo.io/display-name: "[[ .DisplayName ]]"
   krateo.io/manages: aws
+  # The one namespace this chart belongs in.
+  krateo.io/install-namespace: [[ .Namespace ]]
   # The app.kubernetes.io/name of the operator's Deployment.
   krateo.io/provides-component: [[ .DepName ]]
   krateo.io/definitions-chart: [[ .DefinitionsChart ]]

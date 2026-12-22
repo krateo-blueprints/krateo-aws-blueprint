@@ -42,9 +42,11 @@ annotations:
   krateo.io/kind: operator
   krateo.io/display-name: "Amazon EC2"
   krateo.io/manages: aws
+  # The one namespace this chart belongs in.
+  krateo.io/install-namespace: ack-system
   # The app.kubernetes.io/name of the operator's Deployment.
   krateo.io/provides-component: ec2-chart
   krateo.io/definitions-chart: krateo-aws-ack-ec2-crds
   krateo.io/requires-ec2-chart-crd: '>= 1.28.0'
-  krateo.io/requires-crd: capacityreservations.ec2.services.k8s.aws, dhcpoptions.ec2.services.k8s.aws, egressonlyinternetgateways.ec2.services.k8s.aws, elasticipaddresses.ec2.services.k8s.aws, flowlogs.ec2.services.k8s.aws, instances.ec2.services.k8s.aws, internetgateways.ec2.services.k8s.aws, launchtemplates.ec2.services.k8s.aws, managedprefixlists.ec2.services.k8s.aws, natgateways.ec2.services.k8s.aws, networkacls.ec2.services.k8s.aws, routetables.ec2.services.k8s.aws, securitygroups.ec2.services.k8s.aws, subnets.ec2.services.k8s.aws, transitgateways.ec2.services.k8s.aws, transitgatewayvpcattachments.ec2.services.k8s.aws, vpcendpoints.ec2.services.k8s.aws, vpcendpointserviceconfigurations.ec2.services.k8s.aws, vpcpeeringconnections.ec2.services.k8s.aws, vpcs.ec2.services.k8s.aws
+  krateo.io/requires-crd: capacityreservations.ec2.services.k8s.aws, dhcpoptions.ec2.services.k8s.aws, egressonlyinternetgateways.ec2.services.k8s.aws, elasticipaddresses.ec2.services.k8s.aws, flowlogs.ec2.services.k8s.aws, instances.ec2.services.k8s.aws, internetgateways.ec2.services.k8s.aws, launchtemplates.ec2.services.k8s.aws, managedprefixlists.ec2.services.k8s.aws, natgateways.ec2.services.k8s.aws, networkacls.ec2.services.k8s.aws, routetables.ec2.services.k8s.aws, securitygroups.ec2.services.k8s.aws, subnets.ec2.services.k8s.aws, transitgateways.ec2.services.k8s.aws, transitgatewayvpcattachments.ec2.services.k8s.aws, vpcendpoints.ec2.services.k8s.aws, vpcendpointserviceconfigurations.ec2.services.k8s.aws, vpcpeeringconnections.ec2.services.k8s.aws, vpcs.ec2.services.k8s.aws, adoptedresources.services.k8s.aws, fieldexports.services.k8s.aws, iamroleselectors.services.k8s.aws
   krateo.io/setup: "Create a Secret with an AWS credentials file in the operator's namespace and name it in the form, or use an IAM role for its service account. Set the AWS region too."

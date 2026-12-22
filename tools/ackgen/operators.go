@@ -20,6 +20,9 @@ type operatorList struct {
 	} `json:"controllers"`
 }
 
+// operatorNamespace is where every operator and its definitions are installed.
+const operatorNamespace = "ack-system"
+
 // operatorData is the substitution context for the operator-wrapper templates.
 type operatorData struct {
 	Service      string // s3
@@ -36,7 +39,7 @@ type operatorData struct {
 	Probe            string // buckets.s3.services.k8s.aws: the definition whose version the operator checks
 	Marker           string // name of the cluster-wide object that marks an installation
 	Operator         bool
-	RequiresCRD      string // every definition the operator serves, for krateo.io/requires-crd
+	RequiresCRD      string // every definition the operator needs, the shared ones last, for krateo.io/requires-crd
 }
 
 // depAlias is the Helm dependency alias every wrapper uses, and the single reason the 67 wrappers
@@ -97,7 +100,7 @@ func operatorDataFor(service, version string) operatorData {
 		DepRepo:      ackChartRepo,
 		DepVersion:   version,
 		DepAlias:     depAlias,
-		Namespace:    "ack-system",
+		Namespace:    operatorNamespace,
 
 		DefinitionsChart: definitionsChartName(service),
 	}
@@ -122,7 +125,11 @@ func runOperators(listPath, outRoot string, fetch, doLint bool) error {
 			return err
 		}
 	}
-	if err := writeDefinitions(filepath.Join(outRoot, sharedDefinitions), operatorData{DepVersion: sharedVersion(list)}); err != nil {
+	if err := writeDefinitions(filepath.Join(outRoot, sharedDefinitions), operatorData{DepVersion: sharedVersion(list), Namespace: operatorNamespace}); err != nil {
+		return err
+	}
+	shared, err := definitionNames(outRoot, sharedDefinitions)
+	if err != nil {
 		return err
 	}
 	for _, c := range list.Controllers {
@@ -132,7 +139,7 @@ func runOperators(listPath, outRoot string, fetch, doLint bool) error {
 			return err
 		}
 		data.Probe = names[0]
-		data.RequiresCRD = strings.Join(names, ", ")
+		data.RequiresCRD = strings.Join(append(names, shared...), ", ")
 		dir := filepath.Join(outRoot, data.ChartName)
 		if err := writeOperator(dir, data); err != nil {
 			return fmt.Errorf("%s: %w", data.ChartName, err)

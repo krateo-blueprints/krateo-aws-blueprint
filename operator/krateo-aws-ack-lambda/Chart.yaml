@@ -42,9 +42,11 @@ annotations:
   krateo.io/kind: operator
   krateo.io/display-name: "AWS Lambda"
   krateo.io/manages: aws
+  # The one namespace this chart belongs in.
+  krateo.io/install-namespace: ack-system
   # The app.kubernetes.io/name of the operator's Deployment.
   krateo.io/provides-component: lambda-chart
   krateo.io/definitions-chart: krateo-aws-ack-lambda-crds
   krateo.io/requires-lambda-chart-crd: '>= 1.21.0'
-  krateo.io/requires-crd: aliases.lambda.services.k8s.aws, codesigningconfigs.lambda.services.k8s.aws, eventsourcemappings.lambda.services.k8s.aws, functions.lambda.services.k8s.aws, functionurlconfigs.lambda.services.k8s.aws, layerversions.lambda.services.k8s.aws, versions.lambda.services.k8s.aws
+  krateo.io/requires-crd: aliases.lambda.services.k8s.aws, codesigningconfigs.lambda.services.k8s.aws, eventsourcemappings.lambda.services.k8s.aws, functions.lambda.services.k8s.aws, functionurlconfigs.lambda.services.k8s.aws, layerversions.lambda.services.k8s.aws, versions.lambda.services.k8s.aws, adoptedresources.services.k8s.aws, fieldexports.services.k8s.aws, iamroleselectors.services.k8s.aws
   krateo.io/setup: "Create a Secret with an AWS credentials file in the operator's namespace and name it in the form, or use an IAM role for its service account. Set the AWS region too."
