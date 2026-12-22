@@ -30,5 +30,6 @@ annotations:
     1 ec2.services.k8s.aws/SecurityGroup
     1 ec2.services.k8s.aws/Subnet
     1 ec2.services.k8s.aws/VPC
-  # Served by the ACK ec2 controller. Instance.spec.securityGroupRefs must exist in it (seen in v1.28.0).
+  # The ACK EC2 operator, by the name its Deployment carries. 1.25.0 is the first version whose Instance has securityGroupRefs.
+  krateo.io/requires-ec2-chart: '>= 1.25.0'
   krateo.io/requires-crd: instances.ec2.services.k8s.aws, internetgateways.ec2.services.k8s.aws, routetables.ec2.services.k8s.aws, securitygroups.ec2.services.k8s.aws, subnets.ec2.services.k8s.aws, vpcs.ec2.services.k8s.aws
