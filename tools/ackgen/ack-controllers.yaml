@@ -5,7 +5,7 @@
 #
 #   cd tools/ackgen
 #   go build -o ackgen .
-#   ./ackgen -operators ack-controllers.yaml -out ../../operator
+#   ./ackgen -operators ack-controllers.yaml -out ../../operator -fetch-definitions
 #
 # Why a committed pin list rather than resolving "latest" at generation time: the generator must be
 # deterministic. A floating resolve means two runs a day apart produce different Chart.yaml bytes,

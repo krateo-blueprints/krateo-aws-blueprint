@@ -30,6 +30,11 @@ type operatorData struct {
 	DepVersion   string // 1.13.0
 	DepAlias     string // ack
 	Namespace    string // ack-system
+
+	DefinitionsChart string // krateo-aws-ack-s3-crds
+	Probe            string // buckets.s3.services.k8s.aws: the definition whose version the operator checks
+	Marker           string // name of the cluster-wide object that marks an installation
+	Operator         bool
 }
 
 // depAlias is the Helm dependency alias every wrapper uses, and the single reason the 67 wrappers
@@ -90,8 +95,12 @@ func operatorDataFor(service, version string) operatorData {
 		DepVersion:   version,
 		DepAlias:     depAlias,
 		Namespace:    "ack-system",
+
+		DefinitionsChart: definitionsChartName(service),
 	}
 }
+
+func definitionsChartName(service string) string { return operatorChartName(service) + "-crds" }
 
 // operatorChartName builds the wrapper chart name, e.g. krateo-aws-ack-s3. The krateo- prefix and
 // the provider segment match the sibling catalogues (krateo-azure-aso, krateo-gcp-configconnector).
@@ -100,16 +109,32 @@ func operatorChartName(service string) string {
 }
 
 // runOperators generates every wrapper listed in the pin file.
-func runOperators(listPath, outRoot string, doLint bool) error {
+func runOperators(listPath, outRoot string, fetch, doLint bool) error {
 	list, err := loadOperatorList(listPath)
 	if err != nil {
 		return err
 	}
+	if fetch {
+		if err := fetchDefinitions(list, outRoot); err != nil {
+			return err
+		}
+	}
+	if err := writeDefinitions(filepath.Join(outRoot, sharedDefinitions), operatorData{DepVersion: sharedVersion(list)}); err != nil {
+		return err
+	}
 	for _, c := range list.Controllers {
 		data := operatorDataFor(c.Service, c.Version)
+		names, err := definitionNames(outRoot, data.DefinitionsChart)
+		if err != nil {
+			return err
+		}
+		data.Probe = names[0]
 		dir := filepath.Join(outRoot, data.ChartName)
 		if err := writeOperator(dir, data); err != nil {
 			return fmt.Errorf("%s: %w", data.ChartName, err)
+		}
+		if err := writeDefinitions(filepath.Join(outRoot, data.DefinitionsChart), data); err != nil {
+			return fmt.Errorf("%s: %w", data.DefinitionsChart, err)
 		}
 		fmt.Printf("generated %s\n  dep=%s/%s:%s alias=%s\n",
 			dir, data.DepRepo, data.DepName, data.DepVersion, data.DepAlias)
@@ -131,32 +156,31 @@ func runOperators(listPath, outRoot string, doLint bool) error {
 	return nil
 }
 
-// writeOperator materializes one wrapper chart directory. A wrapper is metadata only — Chart.yaml,
-// values.yaml, values.schema.json, README.md — with no templates/ of its own: everything it
-// deploys comes from the upstream dependency.
-//
-// There is deliberately NO companion -crds chart. The upstream ACK chart ships its service CRDs in
-// its own crds/ directory (s3-chart/crds/ holds s3.services.k8s.aws_buckets.yaml plus the shared
-// services.k8s.aws fieldexports/iamroleselectors), so helm installs them with the controller. This
-// matches krateo-azure-aso, where ASO installs its resource CRDs at runtime, and differs from
-// krateo-gcp-configconnector, which needs a -crds chart only because Config Connector's own
-// operator CRDs arrive in a plain YAML bundle.
-func writeOperator(dir string, data operatorData) error {
-	if err := os.MkdirAll(dir, 0o755); err != nil {
-		return err
-	}
-	files := []struct{ tmpl, dst string }{
-		{"operator-chart.yaml.tmpl", filepath.Join(dir, "Chart.yaml")},
-		{"operator-values.yaml.tmpl", filepath.Join(dir, "values.yaml")},
-		{"operator-values.schema.json.tmpl", filepath.Join(dir, "values.schema.json")},
-		{"operator-readme.md.tmpl", filepath.Join(dir, "README.md")},
-	}
-	for _, f := range files {
-		if err := renderAny(f.tmpl, f.dst, data); err != nil {
-			return err
+// sharedVersion is the appVersion of the shared definitions: they have no release of their own, so it is
+// the one of ec2.
+func sharedVersion(list *operatorList) string {
+	for _, c := range list.Controllers {
+		if c.Service == "ec2" {
+			return c.Version
 		}
 	}
-	return nil
+	return list.Controllers[0].Version
+}
+
+// operatorFiles is everything in a wrapper. What it deploys comes from the upstream dependency; its own two
+// templates only refuse: old or missing definitions, and a second installation.
+var operatorFiles = []struct{ tmpl, dst string }{
+	{"operator-chart.yaml.tmpl", "Chart.yaml"},
+	{"operator-values.yaml.tmpl", "values.yaml"},
+	{"operator-values.schema.json.tmpl", "values.schema.json"},
+	{"operator-readme.md.tmpl", "README.md"},
+	{"operator-definitions.yaml.tmpl", "templates/definitions.yaml"},
+	{"once.yaml.tmpl", "templates/once.yaml"},
+}
+
+func writeOperator(dir string, data operatorData) error {
+	data.Marker, data.Operator = data.ChartName, true
+	return writeFiles(dir, operatorFiles, data)
 }
 
 // lintOperator stamps a temp version and runs `helm dependency update` + `helm template`. The

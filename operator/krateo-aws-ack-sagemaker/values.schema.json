@@ -32,7 +32,7 @@
               "properties": {
                 "secretName": {
                   "type": "string",
-                  "description": "Secret holding a shared AWS credentials file. Leave empty when using IRSA / EKS Pod Identity."
+                  "description": "Name of a Secret in the namespace of this installation. Create it first. Its key, named in secretKey, holds an AWS credentials file: a line [default], then aws_access_key_id and aws_secret_access_key. Leave empty when using IRSA or EKS Pod Identity."
                 },
                 "secretKey": {
                   "type": "string",

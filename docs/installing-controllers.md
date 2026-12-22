@@ -18,7 +18,13 @@ That is the supported path — a dependency in Krateo is installed as a blueprin
 
 ## Install the controller for a service
 
+The definitions (CRDs) first, then the operator. **The same order applies to every update.**
+
 ```sh
+helm install krateo-aws-ack-s3-crds \
+  oci://ghcr.io/krateo-blueprints/charts/krateo-aws-ack-s3-crds \
+  --namespace ack-system --create-namespace
+
 helm install krateo-aws-ack-s3 \
   oci://ghcr.io/krateo-blueprints/charts/krateo-aws-ack-s3 \
   --namespace ack-system --create-namespace \
@@ -26,7 +32,7 @@ helm install krateo-aws-ack-s3 \
 ```
 
 Substitute the service you need: `krateo-aws-ack-<service>`, where `<service>` is the directory name
-under `blueprints/`. The wrapper pins the upstream controller version, ships its CRDs, and forwards
+under `blueprints/`. The wrapper pins the upstream operator version, refuses to run with missing or older definitions, and forwards
 everything under a single `ack` key — see each wrapper's own README for the value table.
 
 ### Credentials
@@ -71,8 +77,8 @@ kubectl get crds | grep services.k8s.aws
 ```
 
 You should see the controller `Deployment` running and the service's CRDs registered (e.g.
-`buckets.s3.services.k8s.aws`). The CRDs come from the upstream chart's own `crds/` directory, which
-is why there is no companion `-crds` chart for these — the same arrangement as `krateo-azure-aso`.
+`buckets.s3.services.k8s.aws`). The CRDs are a chart of their own, because Helm and Krateo never update the ones in the
+upstream chart's `crds/` directory.
 
 ## `networkmanager` has no controller
 

@@ -1,0 +1,17 @@
+{{- /*
+The operator must not run with older definitions: Kubernetes drops the fields they don't know, without an error. Refusing here
+leaves a running operator as it is. Without a cluster (`helm template`, or Krateo listing a chart's images) every lookup is empty,
+also kube-system, which every cluster has: then there is no check.
+*/ -}}
+{{- $need := .Chart.AppVersion }}
+{{- $crd := lookup "apiextensions.k8s.io/v1" "CustomResourceDefinition" "" "platformapplications.sns.services.k8s.aws" }}
+{{- if $crd }}
+{{- $have := index ($crd.metadata.annotations | default dict) "krateo.io/definitions-version" | default "" }}
+{{- if not $have }}
+{{- fail (printf "the ACK Sns definitions in this cluster have no known version, and this operator needs %s: install krateo-aws-ack-sns-crds first" $need) }}
+{{- else if semverCompare (printf "< %s" $need) $have }}
+{{- fail (printf "the ACK Sns definitions in this cluster are version %s, and this operator needs %s: update krateo-aws-ack-sns-crds first" $have $need) }}
+{{- end }}
+{{- else if lookup "v1" "Namespace" "" "kube-system" }}
+{{- fail (printf "the ACK Sns definitions are missing in this cluster: install krateo-aws-ack-sns-crds first, for version %s" $need) }}
+{{- end }}

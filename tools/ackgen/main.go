@@ -31,6 +31,7 @@ func main() {
 	chartVersion := flag.String("chart-version", "0.1.0", "Composition version to stamp into customform (Chart.yaml and the CompositionDefinition carry the CHART_VERSION placeholder, stamped from the release tag)")
 	doLint := flag.Bool("lint", false, "run `helm lint` + `helm template` on the generated chart (requires helm)")
 	operators := flag.String("operators", "", "path to the ACK controller pin list; generates the operator/ wrappers instead of a blueprint")
+	fetch := flag.Bool("fetch-definitions", false, "with -operators: download the pinned upstream charts and refresh the definitions charts (requires helm and the network)")
 	flag.Parse()
 
 	// -operators is a separate mode, not a modifier: its input is the pin list, not a CRD, and its
@@ -44,7 +45,7 @@ func main() {
 		if out == "blueprints" {
 			out = "operator"
 		}
-		if err := runOperators(*operators, out, *doLint); err != nil {
+		if err := runOperators(*operators, out, *fetch, *doLint); err != nil {
 			fmt.Fprintln(os.Stderr, "error:", err)
 			os.Exit(1)
 		}
