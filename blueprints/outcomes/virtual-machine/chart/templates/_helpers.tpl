@@ -39,6 +39,14 @@ objects there while the old machine keeps running and costing money; a new key w
 `helm template` sees no cluster: no check.
 */ -}}
 {{- define "vm.refuseChanges" -}}
+{{- /* The network exists before the machine, also when creating the machine failed. */ -}}
+{{- $net := lookup "ec2.services.k8s.aws/v1alpha1" "VPC" .Release.Namespace (include "vm.name" .) -}}
+{{- if $net -}}
+{{- $was := get ($net.metadata.annotations | default dict) "services.k8s.aws/region" -}}
+{{- if and $was (ne $was .Values.region) -}}
+{{- fail (printf "the region can't be changed after creation: this machine has %s. Set it back to that. Create a new machine there and copy your data" $was) -}}
+{{- end -}}
+{{- end -}}
 {{- $old := lookup "ec2.services.k8s.aws/v1alpha1" "Instance" .Release.Namespace (include "vm.name" .) -}}
 {{- if $old -}}
 {{- $had := $old.metadata.annotations | default dict -}}
@@ -51,12 +59,18 @@ objects there while the old machine keeps running and costing money; a new key w
   (list "disk-gib" "the disk size" "Create a new machine with that disk and copy your data") -}}
 {{- range $fields -}}
 {{- $k := printf "%s%s" $p (index . 0) -}}
-{{- if and (hasKey $had $k) (ne (get $had $k) (get $set $k)) -}}
+{{- if not (hasKey $had $k) -}}
+{{- fail (printf "can't tell what this machine was created with: the annotation %s is missing on its Instance. Put it back, with the value the machine was created with" $k) -}}
+{{- end -}}
+{{- if ne (get $had $k) (get $set $k) -}}
 {{- fail (printf "%s can't be changed after creation: this machine has %s. Set it back to that. %s" (index . 1) (get $had $k) (index . 2)) -}}
 {{- end -}}
 {{- end -}}
 {{- $k := printf "%sssh-key" $p -}}
-{{- if and (hasKey $had $k) (ne (get $had $k) (get $set $k)) -}}
+{{- if not (hasKey $had $k) -}}
+{{- fail (printf "can't tell what this machine was created with: the annotation %s is missing on its Instance. Put it back, with the value the machine was created with" $k) -}}
+{{- end -}}
+{{- if ne (get $had $k) (get $set $k) -}}
 {{- fail "the SSH key can't be changed here: the old key would still open the machine. Set it back, and change the key on the machine itself, in ~/.ssh/authorized_keys" -}}
 {{- end -}}
 {{- end -}}
