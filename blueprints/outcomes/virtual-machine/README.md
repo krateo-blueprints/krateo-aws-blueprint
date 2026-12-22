@@ -42,7 +42,11 @@ The address changes if the machine is stopped and started again.
 
 - AWS charges for the machine, its disk and its public address for as long as the composition exists.
 - **Deleting the composition deletes the machine and its disk, with everything on it.**
-- Changing the key after creation does not change who can log in; the key is installed at first boot.
+- **There is no backup.** Copy what you need to keep.
+- Region, operating system, size, disk and SSH key can't be changed after creation. The composition refuses it with a sentence and the
+  machine keeps running; set the field back and it continues. To change who can log in, edit `~/.ssh/authorized_keys` on the machine.
+- `allowedCidr` can be changed at any time.
+- Under constant full load AWS charges extra for the CPU of these machine types (T3).
 
 ## Tested
 
@@ -56,5 +60,5 @@ On 22 December 2026, on real AWS in `eu-central-1`, with ACK EC2 operator 1.28.0
 | Deleted | gone from AWS after 103 seconds, nothing left behind |
 | Cost while running | about USD 23 a month before VAT in the small size (prices of that day) |
 
-**Not tested yet:** Amazon Linux, the medium and large sizes, other regions, disks other than 20 GiB, changes after
+**Not tested yet:** a machine stopped or terminated in the AWS console, Amazon Linux, the medium and large sizes, other regions, disks other than 20 GiB, changes after
 creation, and stopping and starting the machine.

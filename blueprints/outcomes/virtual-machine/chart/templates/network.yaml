@@ -1,5 +1,5 @@
 {{- $n := include "vm.name" . -}}
-{{- $cidr := required "allowedCidr is required: the IPv4 range allowed to reach SSH" .Values.allowedCidr -}}
+{{- $cidr := include "vm.cidr" . -}}
 apiVersion: ec2.services.k8s.aws/v1alpha1
 kind: VPC
 metadata:
@@ -61,7 +61,8 @@ metadata:
   name: {{ $n }}
   {{- include "vm.meta" . | nindent 2 }}
 spec:
-  name: {{ $n }}
+  # AWS refuses a group name that begins with "sg-", and a person may call a machine that.
+  name: {{ printf "vm-%s" $n }}
   description: SSH from the range named in the composition
   vpcRef:
     from:
