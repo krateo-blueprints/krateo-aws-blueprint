@@ -38,6 +38,15 @@ jobs:
       - name: Install Helm
         uses: azure/setup-helm@v4
 
+      - name: Cache the upstream operator charts
+        uses: actions/cache@v4
+        with:
+          path: operator/*/charts
+          key: ack-charts-${{ hashFiles('tools/ackgen/ack-controllers.yaml') }}
+
+      - name: Fetch the upstream operator charts
+        run: .github/scripts/fetch-operator-charts.sh
+
       - name: Resolve version and registry
         id: resolve
         run: |
@@ -93,13 +102,8 @@ jobs:
             # AFTER the version stamp, never before: helm refuses to read a chart whose version is
             # the literal CHART_VERSION ("validation: chart.metadata.version is invalid"), so a
             # dependency update placed earlier fails the whole release. The operator/ wrappers carry
-            # the upstream ACK controller chart as a gitignored dependency and must have it restored
-            # before packaging, or the .tgz ships without it and the controller is never deployed.
-            # `update` not `build`: build needs the repository ADDED first and fails on a clean
-            # runner. Chart.yaml pins an exact version, so re-resolving cannot drift.
-            if grep -q "^dependencies:" "${chart}/Chart.yaml"; then
-              helm dependency update "${chart}"
-            fi
+            # the upstream ACK controller chart as a gitignored dependency, fetched before this step.
+            # Without it the .tgz ships empty and the controller is never deployed; helm package refuses that.
             helm package "${chart}" --destination .
             bash "${CHART_PUSH}" "${name}-${VERSION}.tgz" "${OCI_REPO}"
             echo "Published ${OCI_REPO}/${name}:${VERSION}"

@@ -42,6 +42,15 @@ jobs:
       - name: Install Helm
         uses: azure/setup-helm@v4
 
+      - name: Cache the upstream operator charts
+        uses: actions/cache@v4
+        with:
+          path: operator/*/charts
+          key: ack-charts-${{ hashFiles('tools/ackgen/ack-controllers.yaml') }}
+
+      - name: Fetch the upstream operator charts
+        run: .github/scripts/fetch-operator-charts.sh
+
       - name: Stamp a temporary chart version
         run: |
           find blueprints operator -name Chart.yaml -exec sed -i "s/CHART_VERSION/0.0.0-ci/g" {} +
@@ -56,19 +65,6 @@ jobs:
             [ -f "${chart}/Chart.yaml" ] || continue
             n=$((n+1))
             echo "::group::${chart}"
-            # operator/* charts WRAP the upstream ACK service-controller charts. helm cannot render a
-            # chart whose declared dependency is absent, and the tarballs are gitignored, so they are
-            # pulled here. `update` not `build`: build needs the repository ADDED first and fails on a
-            # clean runner; Chart.yaml pins an exact version, so re-resolving cannot drift.
-            #
-            # Deliberately SERIAL. Pulling these in parallel against public.ecr.aws returns empty
-            # results rather than errors: probing the 68 services with `xargs -P 10` reported 19 as
-            # having no chart, and re-probing those one at a time with a short delay resolved 18 of
-            # them. A parallel pull here would fail the build with "no cached repository" on charts
-            # that exist.
-            if grep -q "^dependencies:" "${chart}/Chart.yaml"; then
-              helm dependency update "${chart}" >/dev/null || rc=1
-            fi
             # `helm template` is the authoritative gate: it renders the manifest AND enforces
             # values.schema.json against values.yaml. For a wrapper it also enforces the UPSTREAM
             # chart's own schema against the values we forward, which the wrapper cannot check
