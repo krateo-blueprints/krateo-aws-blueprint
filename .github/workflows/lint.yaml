@@ -10,6 +10,7 @@ on:
       - "examples/**"
       - "README.md"
       - "tools/**"
+      - "hack/**"
       - ".github/workflows/lint.yaml"
   workflow_dispatch:
 
@@ -46,11 +47,19 @@ jobs:
             echo "::group::${chart}"
             # `helm template` is the authoritative gate: it renders the manifest AND enforces
             # values.schema.json against values.yaml. It fails the build.
-            helm template release "${chart}" >/dev/null || rc=1
+            # An outcome chart asks for values that have no default (who may connect, which key), so it is
+            # rendered with its ci/ values; every other chart renders on its defaults.
+            values=()
+            [ -f "${chart}/ci/default-values.yaml" ] && values=(-f "${chart}/ci/default-values.yaml")
+            helm template release "${chart}" "${values[@]}" > "${RUNNER_TEMP}/render.yaml" || rc=1
+            # PUBLISHING.md rule 20: what an outcome says it creates must equal its render.
+            if grep -q 'krateo.io/kind: outcome' "${chart}/Chart.yaml"; then
+              python3 hack/check_creates.py "${chart}/Chart.yaml" "${RUNNER_TEMP}/render.yaml" || rc=1
+            fi
             # `helm lint` is informational only: its built-in Kubernetes-Kind heuristics produce
             # false positives on CRD-backed custom resources whose Kind collides with a core kind
             # (e.g. the ACK apigateway "Deployment"), so it must not fail the build.
-            helm lint "${chart}" || true
+            helm lint "${chart}" "${values[@]}" || true
             echo "::endgroup::"
           done
           exit $rc
