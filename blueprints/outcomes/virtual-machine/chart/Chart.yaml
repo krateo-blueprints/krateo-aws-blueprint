@@ -19,6 +19,7 @@ sources:
 annotations:
   krateo.io/source-repo: https://github.com/krateo-blueprints/krateo-aws-blueprint
   krateo.io/kind: outcome
+  krateo.io/display-name: AWS virtual machine
   krateo.io/category: virtual-machine
   krateo.io/maturity: beta
   krateo.io/runs-on: aws

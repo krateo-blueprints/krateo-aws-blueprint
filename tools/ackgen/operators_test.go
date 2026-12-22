@@ -228,16 +228,14 @@ func TestGeneratorIsDeterministic(t *testing.T) {
 	l := loadPins(t)
 	tmp := t.TempDir()
 	want := map[string][]struct{ tmpl, dst string }{sharedDefinitions: definitionsFiles}
-	if err := writeDefinitions(filepath.Join(tmp, sharedDefinitions), operatorData{DepVersion: sharedVersion(l)}); err != nil {
+	if err := writeDefinitions(filepath.Join(tmp, sharedDefinitions), operatorData{DepVersion: sharedVersion(l), Namespace: operatorNamespace}); err != nil {
 		t.Fatal(err)
 	}
 	for _, c := range l.Controllers {
-		data := operatorDataFor(c.Service, c.Version)
-		names, err := definitionNames(operatorRoot, data.DefinitionsChart)
+		data, err := operatorDataFor(operatorRoot, c.Service, c.Version)
 		if err != nil {
 			t.Fatal(err)
 		}
-		data.Probe = names[0]
 		if err := writeOperator(filepath.Join(tmp, data.ChartName), data); err != nil {
 			t.Fatal(err)
 		}
@@ -277,7 +275,7 @@ func TestGeneratorIsDeterministic(t *testing.T) {
 // of its kind on removal, and one from another release brings back the silent loss of fields.
 func TestDefinitionsAreKeptAndMatchTheirOperator(t *testing.T) {
 	l := loadPins(t)
-	versions := map[string]string{sharedDefinitions: ""}
+	versions := map[string]string{sharedDefinitions: sharedVersion(l)}
 	for _, c := range l.Controllers {
 		versions[definitionsChartName(c.Service)] = c.Version
 	}

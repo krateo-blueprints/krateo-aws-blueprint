@@ -121,7 +121,7 @@ func fetchDefinitions(list *operatorList, root string) error {
 			}
 		}
 		var err error
-		if common[name], err = annotate(best, ""); err != nil {
+		if common[name], err = annotate(best, sharedVersion(list)); err != nil {
 			return fmt.Errorf("%s: %w", name, err)
 		}
 	}

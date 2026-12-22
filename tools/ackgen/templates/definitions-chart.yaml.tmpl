@@ -19,3 +19,7 @@ sources:
   - https://github.com/krateo-blueprints/krateo-aws-blueprint
 annotations:
   krateoSupportedVersion: "2.7.0"
+  # A pack of definitions, not an operator of its own (krateo-blueprints/charts PUBLISHING.md rule 25).
+  krateo.io/kind: definitions
+  # The one namespace this chart belongs in.
+  krateo.io/install-namespace: [[ .Namespace ]]

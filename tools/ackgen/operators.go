@@ -20,10 +20,14 @@ type operatorList struct {
 	} `json:"controllers"`
 }
 
+// operatorNamespace is where every operator and its definitions are installed.
+const operatorNamespace = "ack-system"
+
 // operatorData is the substitution context for the operator-wrapper templates.
 type operatorData struct {
 	Service      string // s3
 	ServiceTitle string // S3
+	DisplayName  string // Amazon S3
 	ChartName    string // krateo-aws-ack-s3
 	DepName      string // s3-chart  (the upstream chart's own metadata.name)
 	DepRepo      string // oci://public.ecr.aws/aws-controllers-k8s
@@ -35,6 +39,7 @@ type operatorData struct {
 	Probe            string // buckets.s3.services.k8s.aws: the definition whose version the operator checks
 	Marker           string // name of the cluster-wide object that marks an installation
 	Operator         bool
+	RequiresCRD      string // every definition the operator needs, the shared ones last, for krateo.io/requires-crd
 }
 
 // depAlias is the Helm dependency alias every wrapper uses, and the single reason the 67 wrappers
@@ -84,20 +89,31 @@ func loadOperatorList(path string) (*operatorList, error) {
 	return &l, nil
 }
 
-// operatorDataFor builds the template context for one service.
-func operatorDataFor(service, version string) operatorData {
+// operatorDataFor builds the template context for one service. It reads the names of the definitions from root.
+func operatorDataFor(root, service, version string) (operatorData, error) {
+	own, err := definitionNames(root, definitionsChartName(service))
+	if err != nil {
+		return operatorData{}, err
+	}
+	shared, err := definitionNames(root, sharedDefinitions)
+	if err != nil {
+		return operatorData{}, err
+	}
 	return operatorData{
 		Service:      service,
 		ServiceTitle: operatorTitles[service],
+		DisplayName:  displayName(service),
 		ChartName:    operatorChartName(service),
 		DepName:      service + "-chart",
 		DepRepo:      ackChartRepo,
 		DepVersion:   version,
 		DepAlias:     depAlias,
-		Namespace:    "ack-system",
+		Namespace:    operatorNamespace,
 
 		DefinitionsChart: definitionsChartName(service),
-	}
+		Probe:            own[0],
+		RequiresCRD:      strings.Join(append(own, shared...), ", "),
+	}, nil
 }
 
 func definitionsChartName(service string) string { return operatorChartName(service) + "-crds" }
@@ -119,16 +135,14 @@ func runOperators(listPath, outRoot string, fetch, doLint bool) error {
 			return err
 		}
 	}
-	if err := writeDefinitions(filepath.Join(outRoot, sharedDefinitions), operatorData{DepVersion: sharedVersion(list)}); err != nil {
+	if err := writeDefinitions(filepath.Join(outRoot, sharedDefinitions), operatorData{DepVersion: sharedVersion(list), Namespace: operatorNamespace}); err != nil {
 		return err
 	}
 	for _, c := range list.Controllers {
-		data := operatorDataFor(c.Service, c.Version)
-		names, err := definitionNames(outRoot, data.DefinitionsChart)
+		data, err := operatorDataFor(outRoot, c.Service, c.Version)
 		if err != nil {
 			return err
 		}
-		data.Probe = names[0]
 		dir := filepath.Join(outRoot, data.ChartName)
 		if err := writeOperator(dir, data); err != nil {
 			return fmt.Errorf("%s: %w", data.ChartName, err)

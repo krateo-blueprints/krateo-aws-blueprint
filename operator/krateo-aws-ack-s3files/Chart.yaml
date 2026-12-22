@@ -38,3 +38,15 @@ dependencies:
     repository: oci://public.ecr.aws/aws-controllers-k8s
 annotations:
   krateoSupportedVersion: "2.7.0"
+  # What the Marketplace shows (krateo-blueprints/charts PUBLISHING.md rule 25).
+  krateo.io/kind: operator
+  krateo.io/display-name: "Amazon S3 Files"
+  krateo.io/manages: aws
+  # The one namespace this chart belongs in.
+  krateo.io/install-namespace: ack-system
+  # The app.kubernetes.io/name of the operator's Deployment.
+  krateo.io/provides-component: s3files-chart
+  krateo.io/definitions-chart: krateo-aws-ack-s3files-crds
+  krateo.io/requires-s3files-chart-crd: '>= 1.6.0'
+  krateo.io/requires-crd: accesspoints.s3files.services.k8s.aws, filesystems.s3files.services.k8s.aws, mounttargets.s3files.services.k8s.aws, adoptedresources.services.k8s.aws, fieldexports.services.k8s.aws, iamroleselectors.services.k8s.aws
+  krateo.io/setup: "Create a Secret with an AWS credentials file in the operator's namespace and name it in the form, or use an IAM role for its service account. Set the AWS region too."

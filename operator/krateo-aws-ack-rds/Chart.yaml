@@ -38,3 +38,15 @@ dependencies:
     repository: oci://public.ecr.aws/aws-controllers-k8s
 annotations:
   krateoSupportedVersion: "2.7.0"
+  # What the Marketplace shows (krateo-blueprints/charts PUBLISHING.md rule 25).
+  krateo.io/kind: operator
+  krateo.io/display-name: "Amazon RDS"
+  krateo.io/manages: aws
+  # The one namespace this chart belongs in.
+  krateo.io/install-namespace: ack-system
+  # The app.kubernetes.io/name of the operator's Deployment.
+  krateo.io/provides-component: rds-chart
+  krateo.io/definitions-chart: krateo-aws-ack-rds-crds
+  krateo.io/requires-rds-chart-crd: '>= 1.16.1'
+  krateo.io/requires-crd: dbclusterendpoints.rds.services.k8s.aws, dbclusterparametergroups.rds.services.k8s.aws, dbclusters.rds.services.k8s.aws, dbclustersnapshots.rds.services.k8s.aws, dbinstances.rds.services.k8s.aws, dbparametergroups.rds.services.k8s.aws, dbproxies.rds.services.k8s.aws, dbsnapshots.rds.services.k8s.aws, dbsubnetgroups.rds.services.k8s.aws, globalclusters.rds.services.k8s.aws, adoptedresources.services.k8s.aws, fieldexports.services.k8s.aws, iamroleselectors.services.k8s.aws
+  krateo.io/setup: "Create a Secret with an AWS credentials file in the operator's namespace and name it in the form, or use an IAM role for its service account. Set the AWS region too."
