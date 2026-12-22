@@ -4,6 +4,7 @@ kind: CustomResourceDefinition
 metadata:
   annotations:
     helm.sh/resource-policy: keep
+    krateo.io/definitions-chart: krateo-aws-ack-elasticache-crds
     krateo.io/definitions-version: "1.14.0"
     controller-gen.kubebuilder.io/version: v0.19.0
   name: cachesubnetgroups.elasticache.services.k8s.aws

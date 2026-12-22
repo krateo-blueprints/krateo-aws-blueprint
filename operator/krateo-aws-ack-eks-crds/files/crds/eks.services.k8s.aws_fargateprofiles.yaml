@@ -4,6 +4,7 @@ kind: CustomResourceDefinition
 metadata:
   annotations:
     helm.sh/resource-policy: keep
+    krateo.io/definitions-chart: krateo-aws-ack-eks-crds
     krateo.io/definitions-version: "1.29.2"
     controller-gen.kubebuilder.io/version: v0.19.0
   name: fargateprofiles.eks.services.k8s.aws

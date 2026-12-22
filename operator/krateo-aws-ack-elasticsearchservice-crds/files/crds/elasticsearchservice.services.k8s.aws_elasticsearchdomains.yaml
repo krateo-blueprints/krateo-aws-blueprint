@@ -5,6 +5,7 @@ kind: CustomResourceDefinition
 metadata:
   annotations:
     helm.sh/resource-policy: keep
+    krateo.io/definitions-chart: krateo-aws-ack-elasticsearchservice-crds
     krateo.io/definitions-version: "0.0.2"
     controller-gen.kubebuilder.io/version: v0.6.1
   creationTimestamp: null

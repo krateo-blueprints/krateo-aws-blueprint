@@ -25,6 +25,8 @@ const (
 	// versionAnnotation says which ACK release a definition in the cluster comes from. The operator chart
 	// reads it: what counts is what is installed, not what an index offers.
 	versionAnnotation = "krateo.io/definitions-version"
+	// chartAnnotation names the chart a definition comes from, so the Marketplace can say which one is too old.
+	chartAnnotation = "krateo.io/definitions-chart"
 )
 
 func definitionsDir(root, chart string) string { return filepath.Join(root, chart, "files", "crds") }
@@ -53,15 +55,14 @@ func definitionNames(root, chart string) ([]string, error) {
 
 // annotate adds the annotations a definition needs in a chart: kept on removal, because deleting a
 // definition deletes every object of its kind and with them the resources in AWS.
-func annotate(crd, version string) (string, error) {
+func annotate(crd, chart, version string) (string, error) {
 	const at = "\n  annotations:\n"
 	if strings.Count(crd, at) != 1 {
 		return "", fmt.Errorf("expected exactly one metadata.annotations")
 	}
-	add := at + "    helm.sh/resource-policy: keep\n"
-	if version != "" {
-		add += fmt.Sprintf("    %s: %q\n", versionAnnotation, version)
-	}
+	add := at + "    helm.sh/resource-policy: keep\n" +
+		fmt.Sprintf("    %s: %s\n", chartAnnotation, chart) +
+		fmt.Sprintf("    %s: %q\n", versionAnnotation, version)
 	return strings.Replace(crd, at, add, 1), nil
 }
 
@@ -96,7 +97,7 @@ func fetchDefinitions(list *operatorList, root string) error {
 				shared[name][string(b)] = append(shared[name][string(b)], c.Service)
 				continue
 			}
-			if own[name], err = annotate(string(b), c.Version); err != nil {
+			if own[name], err = annotate(string(b), definitionsChartName(c.Service), c.Version); err != nil {
 				return fmt.Errorf("%s: %s: %w", c.Service, name, err)
 			}
 		}
@@ -121,7 +122,7 @@ func fetchDefinitions(list *operatorList, root string) error {
 			}
 		}
 		var err error
-		if common[name], err = annotate(best, sharedVersion(list)); err != nil {
+		if common[name], err = annotate(best, sharedDefinitions, sharedVersion(list)); err != nil {
 			return fmt.Errorf("%s: %w", name, err)
 		}
 	}

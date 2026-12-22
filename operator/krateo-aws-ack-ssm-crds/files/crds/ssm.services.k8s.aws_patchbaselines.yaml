@@ -4,6 +4,7 @@ kind: CustomResourceDefinition
 metadata:
   annotations:
     helm.sh/resource-policy: keep
+    krateo.io/definitions-chart: krateo-aws-ack-ssm-crds
     krateo.io/definitions-version: "1.10.0"
     controller-gen.kubebuilder.io/version: v0.19.0
   name: patchbaselines.ssm.services.k8s.aws
