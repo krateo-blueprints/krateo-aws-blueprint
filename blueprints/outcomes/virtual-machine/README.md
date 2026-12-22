@@ -2,7 +2,7 @@
 
 A Linux machine on AWS that you can log in to over SSH, from one short form.
 
-**Status: beta.** Created, used and deleted once on real AWS; see [Tested](#tested) for what that covers.
+**Status: beta.** Created, used, edited and deleted on real AWS; see [Tested](#tested) for what that covers.
 
 ## What you get
 
@@ -54,11 +54,12 @@ On 22 December 2026, on real AWS in `eu-central-1`, with ACK EC2 operator 1.28.0
 
 | | |
 |---|---|
-| Created | ready after 44 seconds, SSH login after 45 |
+| Created | SSH login after 44 seconds |
 | Used | Ubuntu 24.04 with 2 vCPU, 2 GiB of memory and a 20 GiB encrypted disk; it reaches the internet, and only the named address can connect |
 | Left running | nothing was replaced. On every comparison the operator logs an update for five fields (`imageID` and `blockDeviceMappings` of the machine; `availabilityZone`, `availabilityZoneID` and `ipv6Native` of the subnet). By its source code it sends nothing to AWS for them |
-| Deleted | gone from AWS after 103 seconds, nothing left behind |
+| Edited | a new region, system, size, disk or SSH key was refused with a sentence, and the same machine kept running; a new address range reached the firewall |
+| Deleted | gone from AWS after 71 to 103 seconds, nothing left behind |
 | Cost while running | about USD 23 a month before VAT in the small size (prices of that day) |
 
-**Not tested yet:** a machine stopped or terminated in the AWS console, Amazon Linux, the medium and large sizes, other regions, disks other than 20 GiB, changes after
-creation, and stopping and starting the machine.
+**Not tested yet:** a machine stopped, started or terminated in the AWS console, Amazon Linux, the medium and large sizes,
+other regions, and disks other than 20 GiB.
