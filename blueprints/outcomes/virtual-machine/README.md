@@ -24,7 +24,8 @@ CRDs. It has not been created and deleted in a real account yet. Do not release 
 
 ## Before you install
 
-- The ACK ec2 controller, in a version whose `Instance` has `securityGroupRefs` (seen in v1.28.0).
+- The ACK ec2 controller, version 1.25.0 or later. Older versions don't know `Instance.spec.securityGroupRefs`,
+  so they can't attach the firewall this blueprint creates.
 - AWS credentials for that controller. Besides EC2 they need `ssm:GetParameters`, because AWS looks up the vendor's
   current image when the machine is created.
 
