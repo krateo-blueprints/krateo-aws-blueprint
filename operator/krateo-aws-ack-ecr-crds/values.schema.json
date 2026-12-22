@@ -1,0 +1,13 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "krateo-aws-ack-ecr-crds",
+  "description": "Definitions of the ACK operator. There is nothing to set.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "global": {
+      "type": "object",
+      "description": "Injected by Krateo at install. Not set by hand."
+    }
+  }
+}
