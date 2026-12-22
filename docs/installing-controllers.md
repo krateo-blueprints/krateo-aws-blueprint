@@ -44,6 +44,32 @@ helm install ack-${SERVICE}-controller \
 Configure credentials via `--set` (or a values file) according to
 [`authentication.md`](authentication.md).
 
+## Updating an operator: update its definitions too
+
+`helm upgrade` replaces the operator but **leaves its definitions (CRDs) as they were**, and so does an
+upgrade through Krateo. The new operator then runs with old definitions, and Kubernetes drops every
+field they don't know, without an error. Example: `ec2-chart` before 1.25.0 doesn't know
+`securityGroupRefs`, so a machine would be created without its firewall.
+
+Update the definitions first, then the operator, both to the same version:
+
+```sh
+export SERVICE=ec2
+export CHART_VERSION=1.28.0
+
+helm show crds oci://public.ecr.aws/aws-controllers-k8s/${SERVICE}-chart --version "${CHART_VERSION}" \
+  | kubectl apply --server-side --force-conflicts -f -
+```
+
+Check a field you need:
+
+```sh
+kubectl explain instances.spec.securityGroupRefs --api-version=ec2.services.k8s.aws/v1alpha1
+```
+
+A newer version can make a field unchangeable. For `ec2` that includes the description of a security
+group: existing objects stay as they are, and a later change to such a field is refused.
+
 ## Per-resource region
 
 A controller is installed with a default region (`aws.region`). Individual resources can
