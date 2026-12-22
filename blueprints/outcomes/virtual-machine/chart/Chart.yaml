@@ -2,7 +2,7 @@ apiVersion: v2
 # An outcome (krateo-blueprints/charts PUBLISHING.md rule 17): one short form gives a machine a person can log in to.
 # Composition Kind: AwsVirtualMachine in composition.krateo.io.
 name: aws-virtual-machine
-description: "A Linux virtual machine on AWS that you can log in to over SSH, in its own network: a public address, an encrypted disk, and a firewall that admits only the address range you name."
+description: "A Linux virtual machine on AWS that you can log in to over SSH, in its own network: a public address, an encrypted disk, and a firewall that admits only the address range you name. Tested on AWS with Ubuntu in the small size in eu-central-1."
 type: application
 version: CHART_VERSION
 appVersion: CHART_VERSION
@@ -20,7 +20,7 @@ annotations:
   krateo.io/source-repo: https://github.com/krateo-blueprints/krateo-aws-blueprint
   krateo.io/kind: outcome
   krateo.io/category: virtual-machine
-  krateo.io/maturity: alpha
+  krateo.io/maturity: beta
   krateo.io/runs-on: aws
   # Held to the render of ci/default-values.yaml by hack/check_creates.py.
   krateo.io/creates: |-
