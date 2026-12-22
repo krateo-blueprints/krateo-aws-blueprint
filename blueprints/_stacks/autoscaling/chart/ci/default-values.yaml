@@ -1,0 +1,5 @@
+# Placeholders for CI renders only. No such resources exist; never use them for a real install.
+image_id: "ami-0123456789abcdef0"
+vpc_zone_identifier:
+  - "subnet-0123456789abcdef0"
+  - "subnet-0fedcba9876543210"

@@ -1,7 +1,7 @@
 # Composition spec for aws-ecs-stack — input names mirror terraform-aws-modules/ecs/aws.
 #
-# core-provider builds the Composition CRD from values.schema.json ONLY; this file provides a
-# schema-valid example so `helm template`/`helm lint` render a complete single-service ECS stack
+# core-provider builds the Composition CRD from values.schema.json ONLY; this file holds the
+# defaults. IDs of existing AWS resources have none: ci/default-values.yaml supplies placeholders so `helm template`/`helm lint` render a complete single-service ECS stack
 # (Cluster + TaskDefinition + Service) on Fargate.
 
 # AWS region (Krateo/ACK wiring; not a Terraform input). Empty = controller default.
