@@ -16,7 +16,7 @@ name: krateo-aws-ack-s3files
 description: The AWS Controllers for Kubernetes (ACK) S3files service controller, for provisioning AWS S3files resources from Krateo Compositions.
 type: application
 version: CHART_VERSION
-appVersion: "1.3.0"
+appVersion: "1.6.0"
 home: https://krateo.io
 # An ABSOLUTE https URL serving the image itself. A /blob/ URL is a GitHub HTML page, not an SVG:
 # publish-chart.yaml's channel gate only checks the https scheme, so a blob URL passes the gate and
@@ -35,7 +35,7 @@ dependencies:
   # wrapper in this catalogue — see the depAlias note in tools/ackgen/operators.go.
   - name: s3files-chart
     alias: ack
-    version: "1.3.0"
+    version: "1.6.0"
     repository: oci://public.ecr.aws/aws-controllers-k8s
 annotations:
   krateoSupportedVersion: "2.7.0"

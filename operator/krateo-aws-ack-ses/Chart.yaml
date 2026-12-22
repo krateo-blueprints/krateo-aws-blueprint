@@ -16,7 +16,7 @@ name: krateo-aws-ack-ses
 description: The AWS Controllers for Kubernetes (ACK) Ses service controller, for provisioning AWS Ses resources from Krateo Compositions.
 type: application
 version: CHART_VERSION
-appVersion: "1.6.0"
+appVersion: "1.9.0"
 home: https://krateo.io
 # An ABSOLUTE https URL serving the image itself. A /blob/ URL is a GitHub HTML page, not an SVG:
 # publish-chart.yaml's channel gate only checks the https scheme, so a blob URL passes the gate and
@@ -35,7 +35,7 @@ dependencies:
   # wrapper in this catalogue — see the depAlias note in tools/ackgen/operators.go.
   - name: ses-chart
     alias: ack
-    version: "1.6.0"
+    version: "1.9.0"
     repository: oci://public.ecr.aws/aws-controllers-k8s
 annotations:
   krateoSupportedVersion: "2.7.0"
