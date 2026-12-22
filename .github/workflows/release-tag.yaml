@@ -165,5 +165,7 @@ jobs:
       source_repo: ${{ github.repository }}
       git_tag: ${{ needs.package-and-push.outputs.version }}
       channel: operators
+      # Without this the job takes the default artifact, which holds the blueprints.
+      artifact: charts-dist-operators
     secrets:
       PUBLISH_TOKEN: ${{ secrets.PACKAGES_TOKEN || secrets.RELEASE_FEED_TOKEN }}
