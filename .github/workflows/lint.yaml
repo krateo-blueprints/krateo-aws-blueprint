@@ -48,6 +48,8 @@ jobs:
         with:
           path: operator/*/charts
           key: ack-charts-${{ hashFiles('tools/ackgen/ack-controllers.yaml') }}
+          # A changed list starts from the last cache; the script then downloads only what is new.
+          restore-keys: ack-charts-
 
       - name: Fetch the upstream operator charts
         run: .github/scripts/fetch-operator-charts.sh
