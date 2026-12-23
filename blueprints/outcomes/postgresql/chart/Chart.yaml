@@ -20,7 +20,7 @@ annotations:
   krateo.io/kind: outcome
   krateo.io/display-name: AWS PostgreSQL database
   krateo.io/category: database
-  krateo.io/maturity: alpha
+  krateo.io/maturity: beta
   krateo.io/runs-on: aws
   # Held to the render of ci/default-values.yaml by hack/check_creates.py.
   krateo.io/creates: |-

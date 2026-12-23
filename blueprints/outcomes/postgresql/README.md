@@ -2,7 +2,7 @@
 
 After this, you can open a PostgreSQL database from your AWS virtual machine.
 
-**Status: alpha.** It renders and matches the operators' definitions. It is not yet proven on real AWS.
+**Status: beta.** Created, used, edited and deleted on real AWS; see [Tested](#tested) for what that covers.
 
 ## What you get
 - a PostgreSQL 17 database named `app`, with encrypted storage
@@ -35,7 +35,7 @@ Type the password and press Ctrl-D twice, without Enter, so that no line break b
 spaces, slashes, `@` or quotes.
 
 ## Connect
-AWS needs several minutes to create the database. Then:
+AWS needs about 8 minutes to create the database. Then:
 ```
 kubectl get configmap -n <namespace> -l krateo.io/composition-name=<name>,app.kubernetes.io/part-of=aws-postgresql -o jsonpath='{.items[0].data.PGHOST}'
 ```
@@ -55,3 +55,21 @@ psql "host=<PGHOST> dbname=app user=postgres sslmode=require"
 - **Deleting the composition deletes the database.** By default one last snapshot stays in the AWS account and costs a little until
   somebody deletes it there. With `delete-everything` the data is gone for good.
 - Delete the database before its machine. The other way round, the machine's network stays until the database is gone.
+
+## Tested
+On 23 December 2026 in Frankfurt (eu-central-1), through Krateo (core-provider 2.13.186), with the operators' charts 0.5.2:
+
+| What | Result |
+|---|---|
+| Machine and database ordered at the same moment | ready to use after 8 minutes |
+| Connection from the machine | encrypted; a table written and read |
+| Reachable from outside | no; private, and the firewall admits no address range |
+| A new password through a new Secret | works |
+| Three minutes without a change | nothing changes by itself |
+| Deleting the database | gone after about 6 minutes, the final backup is there, the machine keeps working |
+| Deleting the machine afterwards | nothing left in AWS |
+
+In a cluster without AWS: every refusal, including a second database on the same machine and storage that shrinks.
+
+**Not tested yet:** a larger size or more storage on a running database, restoring a backup, `delete-everything` on AWS, the medium and
+large sizes, other regions, and the machine deleted before its database.
