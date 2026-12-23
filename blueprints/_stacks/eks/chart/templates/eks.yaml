@@ -9,6 +9,9 @@ Subnets and IAM roles are passed by ID/ARN (pre-existing; this stack does not cr
   Nodegroup.spec.nodeRole <- node_iam_role_arn
   Nodegroup.spec.subnets  <- subnet_ids
 */ -}}
+{{- if not .Values.subnet_ids }}{{ fail "subnet_ids is required: at least two existing subnets, in different availability zones" }}{{ end -}}
+{{- if not .Values.cluster_iam_role_arn }}{{ fail "cluster_iam_role_arn is required: the ARN of an existing IAM role for the cluster" }}{{ end -}}
+{{- if not .Values.node_iam_role_arn }}{{ fail "node_iam_role_arn is required: the ARN of an existing IAM role for the nodes" }}{{ end -}}
 {{- $r := .Values.region -}}
 {{- $n := .Values.name | default .Release.Name -}}
 {{- $ns := .Release.Namespace -}}

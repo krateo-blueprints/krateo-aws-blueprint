@@ -1,7 +1,7 @@
 # Composition spec for aws-alb-stack — input names mirror terraform-aws-modules/alb/aws.
 #
-# core-provider builds the Composition CRD from values.schema.json ONLY; this file provides a
-# schema-valid example so `helm template`/`helm lint` render a complete public ALB with one
+# core-provider builds the Composition CRD from values.schema.json ONLY; this file holds the
+# defaults. IDs of existing AWS resources have none: ci/default-values.yaml supplies placeholders so `helm template`/`helm lint` render a complete public ALB with one
 # HTTP target group and listener.
 
 # AWS region (Krateo/ACK wiring; not a Terraform input). Empty = controller default.
@@ -12,12 +12,9 @@ load_balancer_type: application
 internal: false
 
 # Existing external resources (not created by this stack) — see README "Limitations".
-vpc_id: "vpc-0123456789abcdef0"
-subnets:
-  - "subnet-0aaaa1111bbbb2222"
-  - "subnet-0cccc3333dddd4444"
-security_groups:
-  - "sg-00001111222233334"
+vpc_id: ""
+subnets: []
+security_groups: []
 
 enable_deletion_protection: false
 enable_http2: true

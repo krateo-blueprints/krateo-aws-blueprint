@@ -1,7 +1,7 @@
 # Composition spec for aws-eks-stack — input names mirror terraform-aws-modules/eks/aws.
 #
-# core-provider builds the Composition CRD from values.schema.json ONLY; this file provides a
-# schema-valid example so `helm template`/`helm lint` render a complete EKS cluster + one
+# core-provider builds the Composition CRD from values.schema.json ONLY; this file holds the
+# defaults. IDs of existing AWS resources have none: ci/default-values.yaml supplies placeholders so `helm template`/`helm lint` render a complete EKS cluster + one
 # managed node group.
 
 # AWS region (Krateo/ACK wiring; not a Terraform input). Empty = controller default.
@@ -17,9 +17,7 @@ cluster_endpoint_public_access_cidrs:
   - "0.0.0.0/0"
 
 # Pre-existing VPC subnets (this stack does not create a VPC; see Limitations in README).
-subnet_ids:
-  - subnet-0aaaaaaaaaaaaaaa1
-  - subnet-0aaaaaaaaaaaaaaa2
+subnet_ids: []
 control_plane_subnet_ids: []
 additional_security_group_ids: []
 
@@ -30,8 +28,8 @@ enabled_log_types:
   - authenticator
 
 # Pre-existing IAM role ARNs (this stack does not create IAM; see Limitations in README).
-cluster_iam_role_arn: "arn:aws:iam::111122223333:role/krateo-eks-cluster-role"
-node_iam_role_arn: "arn:aws:iam::111122223333:role/krateo-eks-node-role"
+cluster_iam_role_arn: ""
+node_iam_role_arn: ""
 
 node_group_name: "default"
 node_ami_type: "AL2023_x86_64_STANDARD"

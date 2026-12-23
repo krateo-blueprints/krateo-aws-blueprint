@@ -6,6 +6,7 @@ Resources are wired together with ACK *Ref fields ({ from: { name: <k8s-name> } 
 Existing external resources (subnet IDs, security group IDs, IAM role ARNs) are passed through
 as IDs/ARNs — this stack does NOT create VPC/subnets/security-groups/IAM-roles.
 */ -}}
+{{- if and (eq .Values.network_mode "awsvpc") (not .Values.subnet_ids) }}{{ fail "subnet_ids is required with network_mode awsvpc, which Fargate always uses: existing subnets for the tasks" }}{{ end -}}
 {{- $r := .Values.region -}}
 {{- $cn := .Values.cluster_name | default .Release.Name -}}
 {{- $family := .Values.family | default (printf "%s-task" .Release.Name) -}}

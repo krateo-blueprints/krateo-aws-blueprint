@@ -10,6 +10,8 @@ field, so the two are wired by the deterministic launch-template name set on bot
 External resources (subnet IDs, security group IDs, target group ARNs, IAM instance profile ARN,
 key pair name) are passed through as IDs/ARNs and are NOT created by this stack.
 */ -}}
+{{- if not .Values.image_id }}{{ fail "image_id is required: the AMI to start instances from" }}{{ end -}}
+{{- if not .Values.vpc_zone_identifier }}{{ fail "vpc_zone_identifier is required: existing subnets for the instances" }}{{ end -}}
 {{- $r := .Values.region -}}
 {{- $n := .Values.name | default .Release.Name -}}
 {{- $ns := .Release.Namespace -}}

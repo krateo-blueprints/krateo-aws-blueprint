@@ -7,6 +7,8 @@ terraform-aws-modules/alb/aws. Resources are wired together with ACK *Ref fields
   Listener      -> LoadBalancer via loadBalancerRef ; forward action -> TargetGroup via
                    forwardConfig.targetGroups[].targetGroupRef
 */ -}}
+{{- if not .Values.subnets }}{{ fail "subnets is required: existing subnets for the load balancer" }}{{ end -}}
+{{- if and .Values.target_groups (not .Values.vpc_id) }}{{ fail "vpc_id is required when target_groups are set: the existing VPC of the targets" }}{{ end -}}
 {{- $r := .Values.region -}}
 {{- $n := .Values.name | default .Release.Name -}}
 {{- $ns := .Release.Namespace -}}

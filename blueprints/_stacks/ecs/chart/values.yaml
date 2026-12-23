@@ -1,7 +1,7 @@
 # Composition spec for aws-ecs-stack — input names mirror terraform-aws-modules/ecs/aws.
 #
-# core-provider builds the Composition CRD from values.schema.json ONLY; this file provides a
-# schema-valid example so `helm template`/`helm lint` render a complete single-service ECS stack
+# core-provider builds the Composition CRD from values.schema.json ONLY; this file holds the
+# defaults. IDs of existing AWS resources have none: ci/default-values.yaml supplies placeholders so `helm template`/`helm lint` render a complete single-service ECS stack
 # (Cluster + TaskDefinition + Service) on Fargate.
 
 # AWS region (Krateo/ACK wiring; not a Terraform input). Empty = controller default.
@@ -23,7 +23,7 @@ cluster_capacity_providers:
 # Task definition (mirrors services.<name> task inputs)
 family: krateo-app
 container_name: app
-image: public.ecr.aws/nginx/nginx:latest
+image: public.ecr.aws/nginx/nginx:1.30.9@sha256:ea96e42f0971b6103caa4f3fa60a00593eb11992fcde4537cc7cc6c090ea00f0
 container_port: 80
 cpu: "256"
 memory: "512"
