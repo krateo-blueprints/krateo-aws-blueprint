@@ -161,7 +161,7 @@ spec:
   # Task definition
   family: krateo-app
   container_name: app
-  image: public.ecr.aws/nginx/nginx:latest
+  image: public.ecr.aws/nginx/nginx:1.30.9@sha256:ea96e42f0971b6103caa4f3fa60a00593eb11992fcde4537cc7cc6c090ea00f0
   container_port: 80
   cpu: "256"
   memory: "512"
