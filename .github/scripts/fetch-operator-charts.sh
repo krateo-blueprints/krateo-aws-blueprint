@@ -9,6 +9,8 @@ cd "$(dirname "$0")/../.."
 have=0; got=0
 for chart in operator/*/; do
   chart="${chart%/}"
+  # An older cache can bring back the packages of an operator that no longer exists here.
+  [ -f "${chart}/Chart.yaml" ] || { rm -rf "${chart}"; continue; }
   dep="$(awk '/^dependencies:/{d=1} d && /- name:/{print $3; exit}' "${chart}/Chart.yaml")"
   [ -n "${dep}" ] || continue
   ver="$(awk '/^dependencies:/{d=1} d && /^    version:/{gsub(/"/,"",$2); print $2; exit}' "${chart}/Chart.yaml")"

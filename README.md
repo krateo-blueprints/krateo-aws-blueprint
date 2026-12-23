@@ -22,7 +22,7 @@ controller provisions the real AWS resource and reports status back. A sibling
 There are two kinds of blueprint:
 
 - **Single-resource blueprints** under `blueprints/<service>/<resource>/` — one ACK Kind
-  each (242 charts across 68 AWS services). The Composition `spec` mirrors the ACK
+  each (241 charts across 67 AWS services). The Composition `spec` mirrors the ACK
   custom-resource `spec`.
 - **Composite stacks** under `blueprints/_stacks/<name>/` — one Composition wires several
   ACK resources together (e.g. `aws-alb-stack` renders `LoadBalancer` + `TargetGroup` +
@@ -103,7 +103,7 @@ The full documentation bundle lives under [`docs/`](docs/index.md):
 - [llms.txt](docs/llms.txt) — the doc index for LLM tooling.
 - [authentication](docs/authentication.md) / [installing-controllers](docs/installing-controllers.md) — the prerequisites.
 
-**242 blueprints across 68 AWS services.** The full table (service → resource → chart →
+**241 blueprints across 67 AWS services.** The full table (service → resource → chart →
 ACK/Composition Kind → API group) is in [`CATALOG.md`](CATALOG.md).
 
 ## Develop & release

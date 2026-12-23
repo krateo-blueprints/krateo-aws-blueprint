@@ -25,6 +25,10 @@
 # 'networkmanager-chart' does not exist in the registry with id 'aws-controllers-k8s'"), reproduced
 # on three separate attempts. That blueprint therefore has no controller that can reconcile it. It is
 # left out deliberately rather than pinned to a guess; see docs/installing-controllers.md.
+#
+# NOT LISTED: elasticsearchservice. AWS stopped developing this operator at 0.0.2, and it exits at start with
+# "account ID is nil. Please pass --aws-account-id flag" (tested with an AWS login on 2026-12-23). Its successor is
+# opensearchservice. The last published version is 0.4.0. Don't add it back when regenerating from AWS's list.
 controllers:
   - service: acm
     version: "1.13.0"
@@ -82,8 +86,6 @@ controllers:
     version: "1.29.2"
   - service: elasticache
     version: "1.14.0"
-  - service: elasticsearchservice
-    version: "0.0.2"
   - service: elbv2
     version: "1.13.0"
   - service: emrcontainers

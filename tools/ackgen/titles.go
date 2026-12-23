@@ -30,7 +30,6 @@ var operatorTitles = map[string]string{
 	"efs":                     "EFS",
 	"eks":                     "EKS",
 	"elasticache":             "ElastiCache",
-	"elasticsearchservice":    "Elasticsearch Service",
 	"elbv2":                   "Elastic Load Balancing",
 	"emrcontainers":           "EMR on EKS",
 	"emrserverless":           "EMR Serverless",

@@ -110,5 +110,5 @@ reference [quickstart](../blueprints/s3/bucket/quickstart.md).
 
 ## The full catalog
 
-242 blueprints across 68 AWS services. The service → resource → chart → ACK/Composition
+241 blueprints across 67 AWS services. The service → resource → chart → ACK/Composition
 Kind → API group table is in [`CATALOG.md`](../CATALOG.md).

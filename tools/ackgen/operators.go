@@ -42,7 +42,7 @@ type operatorData struct {
 	RequiresCRD      string // the definitions this operator refuses to install without, for krateo.io/requires-crd
 }
 
-// depAlias is the Helm dependency alias every wrapper uses, and the single reason the 67 wrappers
+// depAlias is the Helm dependency alias every wrapper uses, and the single reason the 66 wrappers
 // can share one values shape.
 //
 // Without it the values key would be the upstream chart's own name — `s3-chart:`, `ec2-chart:` —
@@ -152,7 +152,7 @@ func runOperators(listPath, outRoot string, fetch, doLint bool) error {
 	fmt.Printf("%d operator wrappers written to %s/\n", len(list.Controllers), outRoot)
 
 	// Linting is opt-in because it needs the network: `helm template` on a wrapper must first pull
-	// the upstream dependency, and a 67-chart pull is slow enough that CI lints these in its own
+	// the upstream dependency, and a 66-chart pull is slow enough that CI lints these in its own
 	// job rather than inside generation.
 	if doLint {
 		for _, c := range list.Controllers {
