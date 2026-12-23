@@ -8,6 +8,6 @@ The definitions (CRDs) that krateo-aws-ack-glue needs, from ACK **1.7.0**.
 operator would run with old ones, and Kubernetes would drop new fields without an error. krateo-aws-ack-glue refuses to install or
 update while the definitions are missing or older.
 
-- **Once per cluster.** A second installation is refused, with the name of the first.
+- **Once per cluster.** A second installation is refused. The message says where to find the first one.
 - **Deleting it keeps the definitions**, and with them every object of these kinds.
 - A cluster that already has them: Krateo takes them over. With Helm, add `--take-ownership`.
