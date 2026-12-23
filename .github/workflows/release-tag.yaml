@@ -19,7 +19,7 @@ jobs:
   # 13's pattern, the one publish-chart refuses at index time), so nothing is pushed that could never be indexed;
   # then it runs hack/release-preflight if this repository has one.
   release-preflight:
-    uses: krateo-blueprints/charts/.github/workflows/release-preflight.yaml@70095ab05f1c5dc6c8dd39d0b1fdbbc7382a841c # 1.4.3
+    uses: krateo-blueprints/charts/.github/workflows/release-preflight.yaml@b93c2a34f240cbc85e9e3f22e7c8df7d89eba74c # 1.15.2
     permissions:
       contents: read
     with:
@@ -149,7 +149,7 @@ jobs:
   # there without a compositiondefinition.yaml the channel gate requires.
   publish-blueprints:
     needs: package-and-push
-    uses: krateo-blueprints/charts/.github/workflows/publish-chart.yaml@70095ab05f1c5dc6c8dd39d0b1fdbbc7382a841c # 1.4.3
+    uses: krateo-blueprints/charts/.github/workflows/publish-chart.yaml@b93c2a34f240cbc85e9e3f22e7c8df7d89eba74c # 1.15.2
     permissions:
       contents: read
     with:
@@ -164,7 +164,7 @@ jobs:
   # hard-errors on ("::error::<name>: no compositiondefinition.yaml") — they belong in operators.
   publish-operators:
     needs: package-and-push
-    uses: krateo-blueprints/charts/.github/workflows/publish-chart.yaml@70095ab05f1c5dc6c8dd39d0b1fdbbc7382a841c # 1.4.3
+    uses: krateo-blueprints/charts/.github/workflows/publish-chart.yaml@b93c2a34f240cbc85e9e3f22e7c8df7d89eba74c # 1.15.2
     permissions:
       contents: read
     with:
