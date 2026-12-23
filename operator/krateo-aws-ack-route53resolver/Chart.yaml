@@ -48,5 +48,5 @@ annotations:
   krateo.io/provides-component: route53resolver-chart
   krateo.io/definitions-chart: krateo-aws-ack-route53resolver-crds
   krateo.io/requires-route53resolver-chart-crd: '>= 1.13.0'
-  krateo.io/requires-crd: resolverendpoints.route53resolver.services.k8s.aws, resolverquerylogconfigassociations.route53resolver.services.k8s.aws, resolverquerylogconfigs.route53resolver.services.k8s.aws, resolverruleassociations.route53resolver.services.k8s.aws, resolverrules.route53resolver.services.k8s.aws, adoptedresources.services.k8s.aws, fieldexports.services.k8s.aws, iamroleselectors.services.k8s.aws
+  krateo.io/requires-crd: resolverendpoints.route53resolver.services.k8s.aws, resolverquerylogconfigassociations.route53resolver.services.k8s.aws, resolverquerylogconfigs.route53resolver.services.k8s.aws, resolverruleassociations.route53resolver.services.k8s.aws, resolverrules.route53resolver.services.k8s.aws
   krateo.io/setup: "Create a Secret with an AWS credentials file in the operator's namespace and name it in the form, or use an IAM role for its service account. Set the AWS region too."
