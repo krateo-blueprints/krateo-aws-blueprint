@@ -1,9 +1,11 @@
 # Resolve every chart and image reference against its registry — SCHEDULE-ONLY.
 #
-# This repo has hundreds of image references (vendored upstream OpenStack images), so
-# resolving them all on every PR would be slow and rate-limit-prone. Instead it runs weekly
-# and on demand: a report that catches a pin drifting to a deleted/absent tag without gating
-# every change. Same check as the per-PR preflight in smaller repos; different trigger.
+# This repo has hundreds of image references (vendored upstream OpenStack images), so resolving them all on every PR
+# would be slow and rate-limit-prone. It runs weekly and on demand instead: a report that catches a pin drifting to a
+# deleted or absent tag without gating every change. The check itself is the organisation's shared reusable workflow;
+# this file only decides when it runs. It resolves ANONYMOUSLY on purpose, because the child's kubelet and
+# core-provider pull without credentials.
+
 name: preflight-refs
 on:
   schedule:
@@ -11,12 +13,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+
 jobs:
   preflight:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with: { python-version: "3.12" }
-      - name: Resolve every chart and image reference
-        run: python3 hack/preflight-refs.py .
+    uses: krateo-platformops/.github/.github/workflows/preflight-refs.yaml@e9744010ee91fc48fd86c6edac9334648629186a # 3.13.0
