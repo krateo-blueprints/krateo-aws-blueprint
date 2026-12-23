@@ -1,0 +1,33 @@
+# The closed vocabulary of the Marketplace annotations on an outcome chart, in a form a program can read.
+#
+# Source: PUBLISHING.md rules 17 (krateo.io/kind), 18 (krateo.io/category), 19 (krateo.io/maturity) and 24
+# (krateo.io/runs-on, the list `runsOn`). The text
+# there is the human source; this file is its machine-readable copy. A value is added to PUBLISHING.md and to
+# this file in the same change, and test/vocabulary/run.py (workflow test-vocabulary) fails if the two differ.
+#
+# Consumers (the release workflow's preflight gate) read this file pinned by commit, never from a branch.
+kind:
+  - page-set
+  - outcome
+  - operator
+  - definitions
+category:
+  - virtual-machine
+  - kubernetes-cluster
+  - database
+  - storage
+  - network
+  - identity
+  - environment
+maturity:
+  - alpha
+  - beta
+  - stable
+runsOn:
+  - google-cloud
+  - aws
+  - azure
+  - ovhcloud
+  - openstack
+  - github
+  - any-cluster

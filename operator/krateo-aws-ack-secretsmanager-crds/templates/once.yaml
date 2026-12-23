@@ -1,0 +1,21 @@
+{{- /*
+One installation per cluster: two would take the same objects from each other in turn. The ClusterRole grants nothing. It only
+marks who is installed, and it goes away with its installation. `helm template` sees no cluster: no check.
+*/ -}}
+{{- $me := printf "%s/%s" .Release.Namespace .Release.Name }}
+{{- $found := lookup "rbac.authorization.k8s.io/v1" "ClusterRole" "" "krateo-aws-ack-secretsmanager-crds" }}
+{{- if $found }}
+{{- $a := $found.metadata.annotations | default dict }}
+{{- $owner := printf "%s/%s" (index $a "meta.helm.sh/release-namespace" | default "unknown") (index $a "meta.helm.sh/release-name" | default "unknown") }}
+{{- if ne $owner $me }}
+{{- $l := $found.metadata.labels | default dict }}
+{{- $by := printf "by the Helm release %s" $owner }}
+{{- with index $l "krateo.io/composition-name" }}{{ $by = printf "by the composition %s in the namespace %s" . (index $l "krateo.io/composition-namespace" | default "unknown") }}{{ end }}
+{{- fail (printf "krateo-aws-ack-secretsmanager-crds is already installed in this cluster, %s. One is enough for the whole cluster: use that one and delete this one" $by) }}
+{{- end }}
+{{- end }}
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: krateo-aws-ack-secretsmanager-crds
+rules: []

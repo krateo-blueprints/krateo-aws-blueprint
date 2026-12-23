@@ -114,7 +114,6 @@ func TestCompositionPluralMatchesCrdgen(t *testing.T) {
 			}
 			return nil
 		})
-		return nil
 	})
 	if err != nil {
 		t.Fatal(err)
