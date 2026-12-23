@@ -1,0 +1,46 @@
+{{- include "pg.refuse" . -}}
+{{- $n := include "pg.name" . -}}
+{{- $net := include "pg.network" . | fromYaml -}}
+{{- $machine := $net.name -}}
+{{- $region := $net.region -}}
+{{- /*
+RDS wants two availability zones. The machine's network is 10.0.0.0/24 and the machine uses 10.0.0.0/26 of it. These two have no
+route to the internet: they stay on the network's main route table, which only knows the network itself.
+*/ -}}
+{{- range $zone, $range := dict "a" "10.0.0.128/27" "b" "10.0.0.160/27" }}
+apiVersion: ec2.services.k8s.aws/v1alpha1
+kind: Subnet
+metadata:
+  name: {{ printf "%s-db-%s" $n $zone }}
+  {{- include "pg.meta" $ | nindent 2 }}
+spec:
+  vpcRef:
+    from:
+      name: {{ $machine }}
+  availabilityZone: {{ printf "%s%s" $region $zone }}
+  cidrBlock: {{ $range }}
+  mapPublicIPOnLaunch: false
+  {{- include "pg.tags" $ | nindent 2 }}
+---
+{{- end }}
+apiVersion: ec2.services.k8s.aws/v1alpha1
+kind: SecurityGroup
+metadata:
+  name: {{ printf "%s-db" $n }}
+  {{- include "pg.meta" . | nindent 2 }}
+spec:
+  name: {{ include "pg.id" . }}
+  description: PostgreSQL from one virtual machine only
+  vpcRef:
+    from:
+      name: {{ $machine }}
+  ingressRules:
+    - ipProtocol: tcp
+      fromPort: 5432
+      toPort: 5432
+      userIDGroupPairs:
+        - description: The virtual machine
+          groupRef:
+            from:
+              name: {{ $machine }}
+  {{- include "pg.tags" . | nindent 2 }}

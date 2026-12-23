@@ -1,0 +1,2 @@
+virtualMachine: my-machine
+passwordSecret: my-database-password

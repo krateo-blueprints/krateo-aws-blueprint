@@ -1,0 +1,57 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "AWS PostgreSQL database",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "virtualMachine": {
+      "type": "string",
+      "title": "Virtual machine",
+      "pattern": "^[a-z0-9]([a-z0-9-]*[a-z0-9])?$",
+      "maxLength": 50,
+      "x-krateo-required-on-create": true,
+      "description": "The name of the AWS virtual machine in this namespace that uses the database, such as my-machine. The database joins its network and region, and only this machine can connect. One database per machine. Cannot be changed after creation."
+    },
+    "passwordSecret": {
+      "type": "string",
+      "title": "Secret with the password",
+      "pattern": "^[a-z0-9]([a-z0-9-]*[a-z0-9])?$",
+      "maxLength": 63,
+      "x-krateo-required-on-create": true,
+      "description": "The name of a Secret in this namespace whose key password holds the database password: 8 to 128 characters, without spaces, slashes, @ or quotes. Never enter the password itself here. To change the password later, create a new Secret and enter its name."
+    },
+    "size": {
+      "type": "string",
+      "title": "Size",
+      "enum": [
+        "small",
+        "medium",
+        "large"
+      ],
+      "default": "small",
+      "description": "small is 2 vCPU and 2 GiB of memory, medium 2 vCPU and 4 GiB, large 2 vCPU and 8 GiB. A change restarts the database, which takes some minutes."
+    },
+    "storageGiB": {
+      "type": "integer",
+      "title": "Storage (GiB)",
+      "minimum": 20,
+      "maximum": 1000,
+      "default": 20,
+      "description": "Encrypted storage. It can grow later but never shrink, and AWS accepts one change every six hours."
+    },
+    "onDelete": {
+      "type": "string",
+      "title": "When deleted",
+      "enum": [
+        "keep-final-backup",
+        "delete-everything"
+      ],
+      "default": "keep-final-backup",
+      "description": "keep-final-backup leaves one last snapshot in the AWS account, which costs a little until somebody deletes it there. delete-everything destroys the data for good."
+    },
+    "global": {
+      "type": "object",
+      "description": "Injected by Krateo at install. Not set by hand."
+    }
+  }
+}
