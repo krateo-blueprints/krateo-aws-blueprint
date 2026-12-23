@@ -44,7 +44,7 @@ objects there while the old machine keeps running and costing money; a new key w
 {{- if $net -}}
 {{- $was := get ($net.metadata.annotations | default dict) "services.k8s.aws/region" -}}
 {{- if and $was (ne $was .Values.region) -}}
-{{- fail (printf "the region can't be changed after creation: this machine has %s. Set it back to that. Create a new machine there and copy your data" $was) -}}
+{{- fail "the region can't be changed after creation. Set it back to the region this machine was created in. To use another region, create a new machine there and copy your data" -}}
 {{- end -}}
 {{- end -}}
 {{- $old := lookup "ec2.services.k8s.aws/v1alpha1" "Instance" .Release.Namespace (include "vm.name" .) -}}
@@ -63,7 +63,7 @@ objects there while the old machine keeps running and costing money; a new key w
 {{- fail (printf "can't tell what this machine was created with: the annotation %s is missing on its Instance. Put it back, with the value the machine was created with" $k) -}}
 {{- end -}}
 {{- if ne (get $had $k) (get $set $k) -}}
-{{- fail (printf "%s can't be changed after creation: this machine has %s. Set it back to that. %s" (index . 1) (get $had $k) (index . 2)) -}}
+{{- fail (printf "%s can't be changed after creation. Set it back to what this machine was created with: its Instance has that in the annotation %s. %s" (index . 1) $k (index . 2)) -}}
 {{- end -}}
 {{- end -}}
 {{- $k := printf "%sssh-key" $p -}}
@@ -82,14 +82,14 @@ objects there while the old machine keeps running and costing money; a new key w
 {{- $parts := splitList "/" $cidr -}}
 {{- $ip := 0 -}}
 {{- range splitList "." (index $parts 0) -}}
-{{- if gt (atoi .) 255 -}}{{- fail (printf "allowedCidr %s is not an IPv4 range: each number is at most 255" $cidr) -}}{{- end -}}
+{{- if gt (atoi .) 255 -}}{{- fail "allowedCidr is not an IPv4 range: each number is at most 255" -}}{{- end -}}
 {{- $ip = add (mul $ip 256) (atoi .) -}}
 {{- end -}}
 {{- $size := 1 -}}
 {{- range until (int (sub 32 (atoi (index $parts 1)))) -}}{{- $size = mul $size 2 -}}{{- end -}}
 {{- $net := sub $ip (mod $ip $size) -}}
 {{- if ne (int64 $net) (int64 $ip) -}}
-{{- fail (printf "allowedCidr %s is not a range: use %d.%d.%d.%d/%s for the whole range, or %s/32 for this one address" $cidr (div $net 16777216) (mod (div $net 65536) 256) (mod (div $net 256) 256) (mod $net 256) (index $parts 1) (index $parts 0)) -}}
+{{- fail "allowedCidr is not a range: before the slash it needs the first address of the range, as in 203.0.113.0/24. For one single address, write /32 after it" -}}
 {{- end -}}
 {{- $cidr -}}
 {{- end -}}
