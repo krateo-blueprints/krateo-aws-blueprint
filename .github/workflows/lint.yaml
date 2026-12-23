@@ -13,6 +13,8 @@ on:
       - "tools/**"
       - "hack/**"
       - ".github/workflows/lint.yaml"
+      - ".github/workflows/release-tag.yaml"
+      - ".github/scripts/**"
   workflow_dispatch:
 
 jobs:
@@ -95,6 +97,28 @@ jobs:
           # A glob that matches nothing must not pass as success.
           [ "${n}" -gt 0 ] || { echo "::error::no charts found to render"; exit 1; }
           exit $rc
+
+  # Would the publisher accept every chart? Before a release, start this workflow by hand on main: then it also compares each
+  # chart's recorded owner with this repository, which takes some minutes.
+  publisher-trial:
+    needs: lint
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/setup-helm@v4
+      - uses: actions/cache@v4
+        with:
+          path: operator/*/charts
+          key: ack-charts-${{ hashFiles('tools/ackgen/ack-controllers.yaml') }}
+          restore-keys: ack-charts-
+      - run: .github/scripts/fetch-operator-charts.sh
+      - name: The publisher's own rules on the packaged charts
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OWNERS: ${{ github.event_name == 'workflow_dispatch' && '--owners' || '' }}
+        run: .github/scripts/publisher_trial.sh ${OWNERS}
 
   # The generator re-derives the Composition plural that plumbing/crdgen stamps and
   # core-provider reads back from discovery. A divergence breaks no build and fails no render --
