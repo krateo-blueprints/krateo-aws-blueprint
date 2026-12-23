@@ -48,5 +48,5 @@ annotations:
   krateo.io/provides-component: route53-chart
   krateo.io/definitions-chart: krateo-aws-ack-route53-crds
   krateo.io/requires-route53-chart-crd: '>= 1.10.0'
-  krateo.io/requires-crd: healthchecks.route53.services.k8s.aws, hostedzones.route53.services.k8s.aws, recordsets.route53.services.k8s.aws, adoptedresources.services.k8s.aws, fieldexports.services.k8s.aws, iamroleselectors.services.k8s.aws
+  krateo.io/requires-crd: healthchecks.route53.services.k8s.aws, hostedzones.route53.services.k8s.aws, recordsets.route53.services.k8s.aws
   krateo.io/setup: "Create a Secret with an AWS credentials file in the operator's namespace and name it in the form, or use an IAM role for its service account. Set the AWS region too."

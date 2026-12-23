@@ -39,7 +39,7 @@ type operatorData struct {
 	Probe            string // buckets.s3.services.k8s.aws: the definition whose version the operator checks
 	Marker           string // name of the cluster-wide object that marks an installation
 	Operator         bool
-	RequiresCRD      string // every definition the operator needs, the shared ones last, for krateo.io/requires-crd
+	RequiresCRD      string // the definitions this operator refuses to install without, for krateo.io/requires-crd
 }
 
 // depAlias is the Helm dependency alias every wrapper uses, and the single reason the 67 wrappers
@@ -95,10 +95,6 @@ func operatorDataFor(root, service, version string) (operatorData, error) {
 	if err != nil {
 		return operatorData{}, err
 	}
-	shared, err := definitionNames(root, sharedDefinitions)
-	if err != nil {
-		return operatorData{}, err
-	}
 	return operatorData{
 		Service:      service,
 		ServiceTitle: operatorTitles[service],
@@ -112,7 +108,7 @@ func operatorDataFor(root, service, version string) (operatorData, error) {
 
 		DefinitionsChart: definitionsChartName(service),
 		Probe:            own[0],
-		RequiresCRD:      strings.Join(append(own, shared...), ", "),
+		RequiresCRD:      strings.Join(own, ", "), // not the shared ones: the operator brings those it needs
 	}, nil
 }
 

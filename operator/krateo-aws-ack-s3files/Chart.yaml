@@ -48,5 +48,5 @@ annotations:
   krateo.io/provides-component: s3files-chart
   krateo.io/definitions-chart: krateo-aws-ack-s3files-crds
   krateo.io/requires-s3files-chart-crd: '>= 1.6.0'
-  krateo.io/requires-crd: accesspoints.s3files.services.k8s.aws, filesystems.s3files.services.k8s.aws, mounttargets.s3files.services.k8s.aws, adoptedresources.services.k8s.aws, fieldexports.services.k8s.aws, iamroleselectors.services.k8s.aws
+  krateo.io/requires-crd: accesspoints.s3files.services.k8s.aws, filesystems.s3files.services.k8s.aws, mounttargets.s3files.services.k8s.aws
   krateo.io/setup: "Create a Secret with an AWS credentials file in the operator's namespace and name it in the form, or use an IAM role for its service account. Set the AWS region too."

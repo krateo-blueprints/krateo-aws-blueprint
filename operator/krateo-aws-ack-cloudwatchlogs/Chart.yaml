@@ -48,5 +48,5 @@ annotations:
   krateo.io/provides-component: cloudwatchlogs-chart
   krateo.io/definitions-chart: krateo-aws-ack-cloudwatchlogs-crds
   krateo.io/requires-cloudwatchlogs-chart-crd: '>= 1.12.0'
-  krateo.io/requires-crd: deliveries.cloudwatchlogs.services.k8s.aws, deliverydestinationpolicies.cloudwatchlogs.services.k8s.aws, deliverydestinations.cloudwatchlogs.services.k8s.aws, deliverysources.cloudwatchlogs.services.k8s.aws, loggroups.cloudwatchlogs.services.k8s.aws, resourcepolicies.cloudwatchlogs.services.k8s.aws, adoptedresources.services.k8s.aws, fieldexports.services.k8s.aws, iamroleselectors.services.k8s.aws
+  krateo.io/requires-crd: deliveries.cloudwatchlogs.services.k8s.aws, deliverydestinationpolicies.cloudwatchlogs.services.k8s.aws, deliverydestinations.cloudwatchlogs.services.k8s.aws, deliverysources.cloudwatchlogs.services.k8s.aws, loggroups.cloudwatchlogs.services.k8s.aws, resourcepolicies.cloudwatchlogs.services.k8s.aws
   krateo.io/setup: "Create a Secret with an AWS credentials file in the operator's namespace and name it in the form, or use an IAM role for its service account. Set the AWS region too."
