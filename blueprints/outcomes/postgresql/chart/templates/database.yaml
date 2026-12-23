@@ -1,0 +1,103 @@
+{{- $n := include "pg.name" . -}}
+{{- $id := include "pg.id" . -}}
+{{- $secret := required "passwordSecret is required: the name of the Secret that holds the database password" .Values.passwordSecret -}}
+{{- $classes := dict "small" "db.t4g.small" "medium" "db.t4g.medium" "large" "db.t4g.large" -}}
+{{- /*
+AWS refuses a snapshot name that exists already, and a database of this name may have been deleted before. So the name carries the
+time of creation, kept on the DBInstance.
+*/ -}}
+{{- $old := lookup "rds.services.k8s.aws/v1alpha1" "DBInstance" .Release.Namespace $n -}}
+{{- $snapshot := printf "%s-final-%s" $id (now | date "20060102150405") -}}
+{{- if $old -}}
+{{- $snapshot = get ($old.metadata.annotations | default dict) "aws-postgresql.krateo.io/final-backup" | default $snapshot -}}
+{{- end -}}
+apiVersion: rds.services.k8s.aws/v1alpha1
+kind: DBSubnetGroup
+metadata:
+  name: {{ $n }}
+  {{- include "pg.meta" . | nindent 2 }}
+spec:
+  name: {{ $id }}
+  description: Private subnets of one PostgreSQL database
+  subnetRefs:
+    - from:
+        name: {{ $n }}-db-a
+    - from:
+        name: {{ $n }}-db-b
+  {{- include "pg.tags" . | nindent 2 }}
+---
+apiVersion: rds.services.k8s.aws/v1alpha1
+kind: DBInstance
+metadata:
+  name: {{ $n }}
+  namespace: {{ .Release.Namespace }}
+  annotations:
+    services.k8s.aws/region: {{ include "pg.region" . | quote }}
+    aws-postgresql.krateo.io/final-backup: {{ $snapshot | quote }}
+    {{- /* Without these two the operator deletes a database without a last backup. */}}
+    {{- if eq .Values.onDelete "delete-everything" }}
+    rds.services.k8s.aws/skip-final-snapshot: "true"
+    {{- else }}
+    rds.services.k8s.aws/skip-final-snapshot: "false"
+    rds.services.k8s.aws/final-db-snapshot-identifier: {{ $snapshot | quote }}
+    {{- end }}
+  {{- include "pg.labels" . | nindent 2 }}
+spec:
+  dbInstanceIdentifier: {{ $id }}
+  engine: postgres
+  engineVersion: "17"
+  autoMinorVersionUpgrade: true
+  dbInstanceClass: {{ get $classes .Values.size }}
+  allocatedStorage: {{ int .Values.storageGiB }}
+  storageType: gp3
+  storageEncrypted: true
+  dbName: app
+  masterUsername: postgres
+  masterUserPassword:
+    name: {{ $secret }}
+    namespace: {{ .Release.Namespace }}
+    key: password
+  port: 5432
+  publiclyAccessible: false
+  multiAZ: false
+  backupRetentionPeriod: 7
+  copyTagsToSnapshot: true
+  deletionProtection: false
+  dbSubnetGroupRef:
+    from:
+      name: {{ $n }}
+  vpcSecurityGroupRefs:
+    - from:
+        name: {{ $n }}-db
+  {{- include "pg.tags" . | nindent 2 }}
+---
+# How to connect, without the password. The operator adds PGHOST once AWS has assigned it.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ $n }}-connection
+  namespace: {{ .Release.Namespace }}
+  {{- include "pg.labels" . | nindent 2 }}
+data:
+  PGDATABASE: app
+  PGPORT: "5432"
+  PGUSER: postgres
+  PGSSLMODE: require
+---
+apiVersion: services.k8s.aws/v1alpha1
+kind: FieldExport
+metadata:
+  name: {{ $n }}-pghost
+  namespace: {{ .Release.Namespace }}
+  {{- include "pg.labels" . | nindent 2 }}
+spec:
+  from:
+    path: .status.endpoint.address
+    resource:
+      group: rds.services.k8s.aws
+      kind: DBInstance
+      name: {{ $n }}
+  to:
+    kind: configmap
+    name: {{ $n }}-connection
+    key: PGHOST

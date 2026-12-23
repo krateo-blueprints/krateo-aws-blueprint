@@ -1,0 +1,5 @@
+# virtualMachine and passwordSecret have no default on purpose. They are checked in templates/_helpers.tpl, not by a root-level
+# `required`, which would bind every Composition.
+size: small
+storageGiB: 20
+onDelete: keep-final-backup
