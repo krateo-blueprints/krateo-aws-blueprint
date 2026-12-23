@@ -1,0 +1,7 @@
+# Placeholders for CI renders only. No such resources exist; never use them for a real install.
+vpc_id: "vpc-0123456789abcdef0"
+subnets:
+  - "subnet-0aaaa1111bbbb2222"
+  - "subnet-0cccc3333dddd4444"
+security_groups:
+  - "sg-00001111222233334"

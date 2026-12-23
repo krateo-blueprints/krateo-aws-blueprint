@@ -1,0 +1,6 @@
+# Placeholders for CI renders only. No such resources exist; never use them for a real install.
+subnet_ids:
+  - subnet-0aaaaaaaaaaaaaaa1
+  - subnet-0aaaaaaaaaaaaaaa2
+cluster_iam_role_arn: "arn:aws:iam::111122223333:role/krateo-eks-cluster-role"
+node_iam_role_arn: "arn:aws:iam::111122223333:role/krateo-eks-node-role"
