@@ -22,7 +22,7 @@ controller provisions the real AWS resource and reports status back. A sibling
 There are two kinds of blueprint:
 
 - **Single-resource blueprints** under `blueprints/<service>/<resource>/` — one ACK Kind
-  each (242 charts across 68 AWS services). The Composition `spec` mirrors the ACK
+  each (241 charts across 67 AWS services). The Composition `spec` mirrors the ACK
   custom-resource `spec`.
 - **Composite stacks** under `blueprints/_stacks/<name>/` — one Composition wires several
   ACK resources together (e.g. `aws-alb-stack` renders `LoadBalancer` + `TargetGroup` +
@@ -39,15 +39,20 @@ do **not** configure AWS credentials. Both are cluster-admin prerequisites, set 
 per AWS service:
 
 1. **Install the ACK service controller** for the resource you want (e.g. the S3
-   controller before `aws-s3-bucket`). See
+   controller before `aws-s3-bucket`). The controllers ship from this repo as **operator
+   blueprints** under [`operator/`](operator) — one per service, each pinning its upstream
+   version and carrying its CRDs. See
    [`docs/installing-controllers.md`](docs/installing-controllers.md):
 
    ```sh
-   helm install ack-s3-controller \
-     oci://public.ecr.aws/aws-controllers-k8s/s3-chart \
+   helm install krateo-aws-ack-s3 \
+     oci://ghcr.io/krateo-blueprints/charts/krateo-aws-ack-s3 \
      --namespace ack-system --create-namespace \
-     --set aws.region=eu-west-1
+     --set ack.aws.region=eu-west-1
    ```
+
+   One exception: `networkmanager` has no upstream controller chart, so
+   `blueprints/networkmanager/globalnetwork` has nothing that can reconcile it.
 
 2. **Configure AWS authentication** for that controller — IRSA / EKS Pod Identity
    (recommended) or static credentials. See [`docs/authentication.md`](docs/authentication.md).
@@ -58,7 +63,8 @@ Then register a blueprint and create a Composition — see
 [`docs/usage.md`](docs/usage.md). Every chart is published to GHCR:
 
 ```
-oci://ghcr.io/krateo-blueprints/charts/aws-<service>-<resource>:<version>
+oci://ghcr.io/krateo-blueprints/charts/aws-<service>-<resource>:<version>   # blueprints channel
+oci://ghcr.io/krateo-blueprints/charts/krateo-aws-ack-<service>:<version>   # operators channel
 ```
 
 ## Configure
@@ -97,7 +103,7 @@ The full documentation bundle lives under [`docs/`](docs/index.md):
 - [llms.txt](docs/llms.txt) — the doc index for LLM tooling.
 - [authentication](docs/authentication.md) / [installing-controllers](docs/installing-controllers.md) — the prerequisites.
 
-**242 blueprints across 68 AWS services.** The full table (service → resource → chart →
+**241 blueprints across 67 AWS services.** The full table (service → resource → chart →
 ACK/Composition Kind → API group) is in [`CATALOG.md`](CATALOG.md).
 
 ## Develop & release

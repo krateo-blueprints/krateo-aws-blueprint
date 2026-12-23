@@ -14,6 +14,7 @@ would be created without its firewall. So look at the installed definition and r
 {{- fail "the ACK EC2 operator in this cluster is too old to attach the machine's firewall: ask your platform team to install version 1.25.0 or later" -}}
 {{- end -}}
 {{- end -}}
+{{- include "vm.refuseChanges" . -}}
 {{- $n := include "vm.name" . -}}
 {{- $key := required "sshPublicKey is required: the public half of your SSH key" .Values.sshPublicKey -}}
 {{- $types := dict "small" "t3.small" "medium" "t3.large" "large" "t3.xlarge" -}}
@@ -26,7 +27,11 @@ apiVersion: ec2.services.k8s.aws/v1alpha1
 kind: Instance
 metadata:
   name: {{ $n }}
-  {{- include "vm.meta" . | nindent 2 }}
+  namespace: {{ .Release.Namespace }}
+  annotations:
+    services.k8s.aws/region: {{ .Values.region | quote }}
+    {{- include "vm.createdWith" . | nindent 4 }}
+  {{- include "vm.labels" . | nindent 2 }}
 spec:
   imageID: {{ printf "resolve:ssm:%s" (get $images .Values.operatingSystem) | quote }}
   instanceType: {{ get $types .Values.size }}

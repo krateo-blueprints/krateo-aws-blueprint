@@ -23,7 +23,7 @@
       "title": "Size",
       "enum": ["small", "medium", "large"],
       "default": "small",
-      "description": "small is 2 vCPU and 2 GiB of memory, medium 2 vCPU and 8 GiB, large 4 vCPU and 16 GiB."
+      "description": "small is 2 vCPU and 2 GiB of memory, medium 2 vCPU and 8 GiB, large 4 vCPU and 16 GiB. Under constant full load AWS charges extra. Cannot be changed after creation."
     },
     "diskGiB": {
       "type": "integer",
@@ -31,7 +31,7 @@
       "minimum": 10,
       "maximum": 1000,
       "default": 20,
-      "description": "Size of the encrypted disk. It is deleted with the machine. Cannot be changed after creation."
+      "description": "Size of the encrypted disk. It is deleted with the machine, and there is no backup. Cannot be changed after creation."
     },
     "sshPublicKey": {
       "type": "string",
@@ -39,14 +39,14 @@
       "pattern": "^(ssh-ed25519|ssh-rsa|ecdsa-sha2-nistp256) [A-Za-z0-9+/]+={0,2}( [A-Za-z0-9@._-]+)?$",
       "maxLength": 1500,
       "x-krateo-required-on-create": true,
-      "description": "The public half of your key, for example the content of id_ed25519.pub. Never paste a private key."
+      "description": "The public half of your key, for example the content of id_ed25519.pub. Never paste a private key. Can't be changed here later; change it on the machine itself."
     },
     "allowedCidr": {
       "type": "string",
       "title": "Who may connect",
       "pattern": "^([0-9]{1,3}\\.){3}[0-9]{1,3}/([89]|[12][0-9]|3[0-2])$",
       "x-krateo-required-on-create": true,
-      "description": "The IPv4 range allowed to reach SSH, such as 203.0.113.7/32 for one address. Opening it to the whole internet is refused."
+      "description": "The IPv4 range allowed to reach SSH, such as 203.0.113.7/32 for one address or 203.0.113.0/24 for a whole range. Opening it to the whole internet is refused."
     },
     "global": {
       "type": "object",

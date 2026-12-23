@@ -20,7 +20,7 @@ with Krateo so it can be created from the portal.
 There are two kinds of blueprint:
 
 - **Single-resource blueprints** under `blueprints/<service>/<resource>/` — one ACK
-  `Kind` each (242 charts across 68 AWS services). The Composition `spec` mirrors the
+  `Kind` each (241 charts across 67 AWS services). The Composition `spec` mirrors the
   ACK custom-resource `spec`, curated to the fields worth exposing.
 - **Composite stacks** under `blueprints/_stacks/<name>/` — one Composition that wires
   several ACK resources together (for example the `aws-alb-stack` renders a

@@ -1,0 +1,20 @@
+{{- /*
+One installation per cluster: two would take the same objects from each other in turn. The ClusterRole grants nothing. It only
+marks who is installed, and it goes away with its installation. `helm template` sees no cluster: no check.
+*/ -}}
+{{- if eq .Values.ack.installScope "cluster" }}
+{{- $me := printf "%s/%s" .Release.Namespace .Release.Name }}
+{{- $found := lookup "rbac.authorization.k8s.io/v1" "ClusterRole" "" "krateo-aws-ack-eks" }}
+{{- if $found }}
+{{- $a := $found.metadata.annotations | default dict }}
+{{- $owner := printf "%s/%s" (index $a "meta.helm.sh/release-namespace" | default "unknown") (index $a "meta.helm.sh/release-name" | default "unknown") }}
+{{- if ne $owner $me }}
+{{- fail "krateo-aws-ack-eks is already installed in this cluster. One is enough for the whole cluster: use that one and delete this one. Your platform team can see where it is in the annotations of the ClusterRole krateo-aws-ack-eks" }}
+{{- end }}
+{{- end }}
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: krateo-aws-ack-eks
+rules: []
+{{- end }}

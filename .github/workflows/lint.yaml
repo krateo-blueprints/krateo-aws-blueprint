@@ -6,21 +6,32 @@ on:
   pull_request:
     paths:
       - "blueprints/**"
+      - "operator/**"
       - "docs/**"
       - "examples/**"
       - "README.md"
       - "tools/**"
       - "hack/**"
       - ".github/workflows/lint.yaml"
+      - ".github/workflows/release-tag.yaml"
+      - ".github/scripts/**"
   workflow_dispatch:
 
 jobs:
+  # Krateo adds `global` to every installation. A closed form without it is accepted, and then nothing is installed.
+  forms-allow-global:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -I .github/scripts/check_global.py --self-test
+      - run: python3 -I .github/scripts/check_global.py
+
   # krateo-blueprints/charts PUBLISHING.md rule 9: every reusable workflow this repository calls is pinned by
   # commit SHA with a version comment. The shared check refuses any that is not.
   pinned-uses:
     permissions:
       contents: read
-    uses: krateo-blueprints/charts/.github/workflows/pinned-uses.yaml@70095ab05f1c5dc6c8dd39d0b1fdbbc7382a841c # 1.4.3
+    uses: krateo-blueprints/charts/.github/workflows/pinned-uses.yaml@b93c2a34f240cbc85e9e3f22e7c8df7d89eba74c # 1.15.2
 
   lint-docs:
     uses: krateo-platformops/.github/.github/workflows/lint-docs.yaml@e1d3e99215e80ae56eca4a67e9e061b2c73168b8 # 1.0.0
@@ -34,24 +45,44 @@ jobs:
       - name: Install Helm
         uses: azure/setup-helm@v4
 
+      - name: Cache the upstream operator charts
+        uses: actions/cache@v4
+        with:
+          path: operator/*/charts
+          key: ack-charts-${{ hashFiles('tools/ackgen/ack-controllers.yaml') }}
+          # A changed list starts from the last cache; the script then downloads only what is new.
+          restore-keys: ack-charts-
+
+      - name: Fetch the upstream operator charts
+        run: .github/scripts/fetch-operator-charts.sh
+
       - name: Stamp a temporary chart version
         run: |
-          find blueprints -name Chart.yaml -exec sed -i "s/CHART_VERSION/0.0.0-ci/g" {} +
+          find blueprints operator -name Chart.yaml -exec sed -i "s/CHART_VERSION/0.0.0-ci/g" {} +
 
       - name: helm template (validates values.schema.json) + lint
         run: |
           set -euo pipefail
           shopt -s nullglob
           rc=0
-          for chart in blueprints/*/*/chart; do
+          n=0
+          for chart in blueprints/*/*/chart operator/*; do
+            [ -f "${chart}/Chart.yaml" ] || continue
+            n=$((n+1))
             echo "::group::${chart}"
             # `helm template` is the authoritative gate: it renders the manifest AND enforces
-            # values.schema.json against values.yaml. It fails the build.
+            # values.schema.json against values.yaml. For a wrapper it also enforces the UPSTREAM
+            # chart's own schema against the values we forward, which the wrapper cannot check
+            # itself. It fails the build.
             # An outcome chart asks for values that have no default (who may connect, which key), so it is
             # rendered with its ci/ values; every other chart renders on its defaults.
             values=()
             [ -f "${chart}/ci/default-values.yaml" ] && values=(-f "${chart}/ci/default-values.yaml")
-            helm template release "${chart}" "${values[@]}" > "${RUNNER_TEMP}/render.yaml" || rc=1
+            helm template release "${chart}" "${values[@]}" --include-crds > "${RUNNER_TEMP}/render.yaml" || rc=1
+            # What the Marketplace reads (krateo-blueprints/charts PUBLISHING.md rules 17 to 19, 24 and 25), held to the render.
+            if grep -qE 'krateo.io/kind: (outcome|operator|definitions)' "${chart}/Chart.yaml"; then
+              python3 .github/scripts/check_marketplace.py "${chart}/Chart.yaml" .github/scripts/marketplace.yaml "${RUNNER_TEMP}/render.yaml" || rc=1
+            fi
             # PUBLISHING.md rule 20: what an outcome says it creates must equal its render.
             if grep -q 'krateo.io/kind: outcome' "${chart}/Chart.yaml"; then
               python3 hack/check_creates.py "${chart}/Chart.yaml" "${RUNNER_TEMP}/render.yaml" || rc=1
@@ -62,12 +93,41 @@ jobs:
             helm lint "${chart}" "${values[@]}" || true
             echo "::endgroup::"
           done
+          echo "rendered ${n} chart(s)"
+          # A glob that matches nothing must not pass as success.
+          [ "${n}" -gt 0 ] || { echo "::error::no charts found to render"; exit 1; }
           exit $rc
+
+  # Would the publisher accept every chart? Before a release, start this workflow by hand on main: then it also compares each
+  # chart's recorded owner with this repository, which takes some minutes.
+  publisher-trial:
+    needs: lint
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/setup-helm@v4
+      - uses: actions/cache@v4
+        with:
+          path: operator/*/charts
+          key: ack-charts-${{ hashFiles('tools/ackgen/ack-controllers.yaml') }}
+          restore-keys: ack-charts-
+      - run: .github/scripts/fetch-operator-charts.sh
+      - name: The publisher's own rules on the packaged charts
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OWNERS: ${{ github.event_name == 'workflow_dispatch' && '--owners' || '' }}
+        run: .github/scripts/publisher_trial.sh ${OWNERS}
 
   # The generator re-derives the Composition plural that plumbing/crdgen stamps and
   # core-provider reads back from discovery. A divergence breaks no build and fails no render --
   # it ships a customform that 404s. tools/ackgen/plural_test.go asserts the derivation AND
   # every plural already committed under blueprints/, so it has to actually run.
+  #
+  # operators_test.go additionally regenerates every operator/ wrapper and diffs it byte-for-byte
+  # against what is committed, so a hand-edited wrapper (a version bumped in place, an alias changed)
+  # fails here instead of silently reverting at the next regeneration.
   generator:
     runs-on: ubuntu-latest
     steps:
@@ -75,6 +135,9 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version-file: tools/ackgen/go.mod
+      # -count=1 is required, not hygiene: operators_test.go reads ../../operator, which is outside
+      # its package, so `go test`'s cache key does not cover it. With a warm cache Go replays a PASS
+      # without running anything, and a drifted wrapper ships green.
       - name: go test
         working-directory: tools/ackgen
-        run: go test ./...
+        run: go test -count=1 ./...
