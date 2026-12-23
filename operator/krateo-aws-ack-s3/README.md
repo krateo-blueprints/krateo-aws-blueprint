@@ -64,7 +64,7 @@ They are a chart of their own, `krateo-aws-ack-s3-crds`, because Helm and Krateo
 chart refuses to install or update while the definitions in the cluster are missing or older than **1.17.0**, and says
 which chart to install. An operator that is already running keeps running.
 
-One operator that watches the whole cluster is enough: a second installation is refused, with the name of the first.
+One operator that watches the whole cluster is enough: a second installation is refused. The message says where to find the first one.
 
 ## Verify
 

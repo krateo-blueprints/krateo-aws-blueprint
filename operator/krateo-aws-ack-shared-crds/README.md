@@ -5,6 +5,6 @@
 Every ACK operator brings these definitions, but only installs them if they are missing. This chart keeps them up to date. It's
 optional: install it if you use `FieldExport` or `IAMRoleSelector`.
 
-- **Once per cluster.** A second installation is refused, with the name of the first.
+- **Once per cluster.** A second installation is refused. The message says where to find the first one.
 - **Deleting it keeps the definitions**, and with them every object of these kinds.
 - A cluster that already has them: Krateo takes them over. With Helm, add `--take-ownership`.
