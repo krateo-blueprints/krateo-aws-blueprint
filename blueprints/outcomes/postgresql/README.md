@@ -9,7 +9,7 @@ After this, you can open a PostgreSQL database from your AWS virtual machine.
 - a network place of its own, without a route to the internet
 - a firewall that admits only the one virtual machine you name
 - a backup every day, kept for 7 days
-- a ConfigMap, `<name>-connection`, with everything needed to connect except the password
+- a ConfigMap with everything needed to connect except the password
 
 It runs in one availability zone. If that zone fails, the database is away until AWS has it back.
 
@@ -37,7 +37,7 @@ spaces, slashes, `@` or quotes.
 ## Connect
 AWS needs several minutes to create the database. Then:
 ```
-kubectl get configmap <name>-connection -n <namespace> -o jsonpath='{.data.PGHOST}'
+kubectl get configmap -n <namespace> -l krateo.io/composition-name=<name>,app.kubernetes.io/part-of=aws-postgresql -o jsonpath='{.items[0].data.PGHOST}'
 ```
 On the machine (Ubuntu):
 ```

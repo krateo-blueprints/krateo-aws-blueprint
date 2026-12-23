@@ -33,6 +33,7 @@ metadata:
   namespace: {{ .Release.Namespace }}
   annotations:
     services.k8s.aws/region: {{ include "pg.region" . | quote }}
+    aws-postgresql.krateo.io/network: {{ get (include "pg.network" . | fromYaml) "name" | quote }}
     aws-postgresql.krateo.io/final-backup: {{ $snapshot | quote }}
     {{- /* Without these two the operator deletes a database without a last backup. */}}
     {{- if eq .Values.onDelete "delete-everything" }}

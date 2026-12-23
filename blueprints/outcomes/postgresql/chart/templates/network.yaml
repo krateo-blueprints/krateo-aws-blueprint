@@ -1,7 +1,8 @@
 {{- include "pg.refuse" . -}}
 {{- $n := include "pg.name" . -}}
-{{- $machine := include "pg.machine" . -}}
-{{- $region := include "pg.region" . -}}
+{{- $net := include "pg.network" . | fromYaml -}}
+{{- $machine := $net.name -}}
+{{- $region := $net.region -}}
 {{- /*
 RDS wants two availability zones. The machine's network is 10.0.0.0/24 and the machine uses 10.0.0.0/26 of it. These two have no
 route to the internet: they stay on the network's main route table, which only knows the network itself.

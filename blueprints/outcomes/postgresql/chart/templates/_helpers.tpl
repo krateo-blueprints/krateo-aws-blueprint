@@ -13,30 +13,44 @@
 {{- end -}}
 
 {{- /*
-The region is the machine's own. It comes from what this database was created with, or else from the machine's network. Without a
-cluster (`helm template`, or Krateo listing a chart's images) every lookup is empty, also kube-system, which every cluster has:
-then an example region is used.
+The machine's network: its object's name and its region. Krateo gives a composition's objects a longer name than the person typed and
+keeps the typed one in the label krateo.io/composition-name; with plain Helm the names are the same. A database that exists already
+keeps the network it was created in. Without a cluster (`helm template`, or Krateo listing a chart's images) every lookup is empty, also
+kube-system, which every cluster has: then examples are used.
 */ -}}
-{{- define "pg.region" -}}
+{{- define "pg.network" -}}
+{{- $machine := include "pg.machine" . -}}
+{{- $name := "" -}}{{- $region := "" -}}
 {{- $old := lookup "rds.services.k8s.aws/v1alpha1" "DBInstance" .Release.Namespace (include "pg.name" .) -}}
-{{- $net := lookup "ec2.services.k8s.aws/v1alpha1" "VPC" .Release.Namespace (include "pg.machine" .) -}}
-{{- $region := "" -}}
 {{- if $old -}}
+{{- $name = get ($old.metadata.annotations | default dict) "aws-postgresql.krateo.io/network" -}}
 {{- $region = get ($old.metadata.annotations | default dict) "services.k8s.aws/region" -}}
-{{- else if $net -}}
-{{- $region = get ($net.metadata.annotations | default dict) "services.k8s.aws/region" -}}
-{{- if ne (get ($net.metadata.labels | default dict) "app.kubernetes.io/part-of") "aws-virtual-machine" -}}
-{{- fail "virtualMachine must name a machine created with the AWS virtual machine blueprint" -}}
+{{- if not (and $name $region) -}}
+{{- fail "can't tell which network this database is in: the annotation aws-postgresql.krateo.io/network or services.k8s.aws/region is missing on its DBInstance. Put it back" -}}
 {{- end -}}
 {{- else if lookup "v1" "Namespace" "" "kube-system" -}}
+{{- range (lookup "ec2.services.k8s.aws/v1alpha1" "VPC" .Release.Namespace "").items -}}
+{{- $l := .metadata.labels | default dict -}}
+{{- if and (eq (get $l "app.kubernetes.io/part-of") "aws-virtual-machine") (eq (get $l "krateo.io/composition-name" | default .metadata.name) $machine) -}}
+{{- $name = .metadata.name -}}
+{{- $region = get (.metadata.annotations | default dict) "services.k8s.aws/region" -}}
+{{- end -}}
+{{- end -}}
+{{- if not $name -}}
 {{- fail "there is no AWS virtual machine with this name in this namespace: create the machine first, or correct virtualMachine" -}}
-{{- else -}}
-{{- $region = "eu-central-1" -}}
 {{- end -}}
 {{- if not $region -}}
 {{- fail "can't tell the machine's region: the annotation services.k8s.aws/region is missing on its network" -}}
 {{- end -}}
-{{- $region -}}
+{{- else -}}
+{{- $name = $machine -}}{{- $region = "eu-central-1" -}}
+{{- end -}}
+name: {{ $name | quote }}
+region: {{ $region | quote }}
+{{- end -}}
+
+{{- define "pg.region" -}}
+{{- get (include "pg.network" . | fromYaml) "region" -}}
 {{- end -}}
 
 {{- define "pg.labels" -}}

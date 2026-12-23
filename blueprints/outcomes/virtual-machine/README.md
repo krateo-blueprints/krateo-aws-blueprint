@@ -32,7 +32,7 @@ A Linux machine on AWS that you can log in to over SSH, from one short form.
 ## Log in
 
 ```sh
-kubectl get instances.ec2.services.k8s.aws <name> -n <namespace> -o jsonpath='{.status.publicIPAddress}'
+kubectl get instances.ec2.services.k8s.aws -n <namespace> -l krateo.io/composition-name=<name> -o jsonpath='{.items[0].status.publicIPAddress}'
 ssh ubuntu@<address>      # ec2-user@<address> on Amazon Linux
 ```
 
