@@ -64,7 +64,7 @@ aliased to `ack` so the values path is identical across the catalogue. The upstr
 service CRDs in its own `crds/`, so there is no companion `-crds` chart.
 
 `-lint` in this mode runs `helm dependency update` + `helm template` per wrapper, which is the only
-check that proves a pinned version actually exists upstream. It needs the network, and 67 serial
+check that proves a pinned version actually exists upstream. It needs the network, and 66 serial
 pulls are slow — CI does it in its own job.
 
 ### Flags

@@ -96,6 +96,15 @@ That blueprint therefore has **no controller that can reconcile it** and no oper
 for it. It is not pinned to a guess; the gap is recorded in
 `tools/ackgen/ack-controllers.yaml`. Every other service in `blueprints/` has one.
 
+## Elasticsearch Service: use OpenSearch Service
+
+New versions no longer contain an operator or a blueprint for Elasticsearch Service. AWS stopped developing that operator,
+and it doesn't start without an account ID that has to be passed as a flag. Install `krateo-aws-ack-opensearchservice` and use
+`aws-opensearchservice-domain`. Versions up to 0.4.0 stay in the Marketplace.
+
+Before you remove the old operator, look at its deletion policy: by AWS's default, deleting the object in Kubernetes
+deletes the domain in AWS.
+
 ## Installing a controller by hand
 
 Still possible, and the right fallback for a service this repo has no blueprint for:

@@ -76,7 +76,7 @@ spec:
 ```
 
 The service → resource → chart → **ACK Kind** → **Composition Kind** → API group table
-for all 242 blueprints is in [`CATALOG.md`](../CATALOG.md).
+for all 241 blueprints is in [`CATALOG.md`](../CATALOG.md).
 
 ## The ACK custom resource (rendered)
 
