@@ -2,7 +2,7 @@ apiVersion: v2
 # An outcome (krateo-blueprints/charts PUBLISHING.md rule 17): one short form gives a database a person can use from their machine.
 # Composition Kind: AwsPostgresql in composition.krateo.io.
 name: aws-postgresql
-description: "A private PostgreSQL 17 database on AWS for a machine created with the AWS virtual machine blueprint: encrypted, backed up every day, never reachable from the internet, and open only to that one machine. Not yet proven on AWS."
+description: "A private PostgreSQL 17 database on AWS for a machine created with the AWS virtual machine blueprint: encrypted, backed up every day, never reachable from the internet, and open only to that one machine. Tested on AWS in the small size in eu-central-1."
 type: application
 version: CHART_VERSION
 appVersion: CHART_VERSION
