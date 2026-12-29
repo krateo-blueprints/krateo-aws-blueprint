@@ -12,7 +12,7 @@
     },
     "cluster_name": {
       "type": "string",
-      "pattern": "^$|^[a-z0-9]([-a-z0-9.]*[a-z0-9])?$",
+      "pattern": "^$|^[a-z0-9][-a-z0-9.]*$",
       "title": "cluster_name",
       "description": "Name of the cluster (up to 255 letters, numbers, hyphens, and underscores). Lower-case letters, digits and hyphens, for example demo-1.",
       "default": ""
@@ -49,7 +49,7 @@
     },
     "family": {
       "type": "string",
-      "pattern": "^$|^[a-z0-9]([-a-z0-9.]*[a-z0-9])?$",
+      "pattern": "^$|^[a-z0-9][-a-z0-9.]*$",
       "title": "family",
       "description": "A unique name for the task definition (the `services.<name>.family` input in the module). Lower-case letters, digits and hyphens, for example demo-1.",
       "default": ""
