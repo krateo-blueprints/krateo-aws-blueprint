@@ -22,7 +22,7 @@ Composes an IAM role from native ACK iam resources, mirroring terraform-aws-modu
 apiVersion: iam.services.k8s.aws/v1alpha1
 kind: Role
 metadata:
-  name: {{ $n }}-role
+  name: {{ printf "%v-role" $n | quote }}
   namespace: {{ $ns }}
   {{- with $r }}
   annotations:
@@ -54,7 +54,7 @@ spec:
   {{- if $inline }}
   policyRefs:
     - from:
-        name: {{ $n }}-inline-policy
+        name: {{ printf "%v-inline-policy" $n | quote }}
   {{- end }}
   {{- if .Values.tags }}
   tags:
@@ -65,7 +65,7 @@ spec:
 apiVersion: iam.services.k8s.aws/v1alpha1
 kind: Policy
 metadata:
-  name: {{ $n }}-inline-policy
+  name: {{ printf "%v-inline-policy" $n | quote }}
   namespace: {{ $ns }}
   {{- with $r }}
   annotations:

@@ -8,6 +8,6 @@ krateo.io/composition: {{ .Release.Name }}
 {{/* Render an ACK tag map (object) from a Terraform-style map(string). Use with `nindent`. */}}
 {{- define "aws-eks-stack.tags" -}}
 {{- range $k, $v := . }}
-{{ $k }}: {{ $v | quote }}
+{{ $k | quote }}: {{ $v | quote }}
 {{- end }}
 {{- end -}}

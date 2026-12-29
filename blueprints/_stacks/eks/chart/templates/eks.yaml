@@ -22,7 +22,7 @@ Subnets and IAM roles are passed by ID/ARN (pre-existing; this stack does not cr
 apiVersion: eks.services.k8s.aws/v1alpha1
 kind: Cluster
 metadata:
-  name: {{ $n }}
+  name: {{ $n | quote }}
   namespace: {{ $ns }}
   {{- with $r }}
   annotations:
@@ -80,7 +80,7 @@ spec:
 apiVersion: eks.services.k8s.aws/v1alpha1
 kind: Nodegroup
 metadata:
-  name: {{ printf "%s-%s" $n $ngName }}
+  name: {{ printf "%s-%s" $n $ngName | quote }}
   namespace: {{ $ns }}
   {{- with $r }}
   annotations:
@@ -92,7 +92,7 @@ spec:
   name: {{ $ngName | quote }}
   clusterRef:
     from:
-      name: {{ $n }}
+      name: {{ $n | quote }}
   nodeRole: {{ .Values.node_iam_role_arn | quote }}
   subnets:
     {{- range $subnets }}

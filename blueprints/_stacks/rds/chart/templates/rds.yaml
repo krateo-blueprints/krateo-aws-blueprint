@@ -17,7 +17,7 @@ through by ID/ARN and are NOT created here.
 apiVersion: rds.services.k8s.aws/v1alpha1
 kind: DBSubnetGroup
 metadata:
-  name: {{ $n }}-subnet-group
+  name: {{ printf "%v-subnet-group" $n | quote }}
   namespace: {{ $ns }}
   {{- with $r }}
   annotations:
@@ -43,7 +43,7 @@ spec:
 apiVersion: rds.services.k8s.aws/v1alpha1
 kind: DBParameterGroup
 metadata:
-  name: {{ $n }}-param-group
+  name: {{ printf "%v-param-group" $n | quote }}
   namespace: {{ $ns }}
   {{- with $r }}
   annotations:
@@ -71,7 +71,7 @@ spec:
 apiVersion: rds.services.k8s.aws/v1alpha1
 kind: DBInstance
 metadata:
-  name: {{ $n }}-instance
+  name: {{ printf "%v-instance" $n | quote }}
   namespace: {{ $ns }}
   {{- with $r }}
   annotations:
@@ -121,7 +121,7 @@ spec:
   {{- end }}
   {{- end }}
   {{- with .Values.port }}
-  port: {{ . }}
+  port: {{ int . }}
   {{- end }}
   multiAZ: {{ .Values.multi_az }}
   {{- if and .Values.availability_zone (not .Values.multi_az) }}
@@ -134,14 +134,14 @@ spec:
   {{- if $createSubnetGroup }}
   dbSubnetGroupRef:
     from:
-      name: {{ $n }}-subnet-group
+      name: {{ printf "%v-subnet-group" $n | quote }}
   {{- else if .Values.db_subnet_group_name }}
   dbSubnetGroupName: {{ .Values.db_subnet_group_name | quote }}
   {{- end }}
   {{- if $createParamGroup }}
   dbParameterGroupRef:
     from:
-      name: {{ $n }}-param-group
+      name: {{ printf "%v-param-group" $n | quote }}
   {{- else if .Values.parameter_group_name }}
   dbParameterGroupName: {{ .Values.parameter_group_name | quote }}
   {{- end }}

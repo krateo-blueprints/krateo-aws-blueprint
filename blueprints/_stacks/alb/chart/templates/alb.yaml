@@ -19,7 +19,7 @@ terraform-aws-modules/alb/aws. Resources are wired together with ACK *Ref fields
 apiVersion: elbv2.services.k8s.aws/v1alpha1
 kind: LoadBalancer
 metadata:
-  name: {{ $n }}-lb
+  name: {{ printf "%v-lb" $n | quote }}
   namespace: {{ $ns }}
   {{- with $r }}
   annotations:
@@ -68,7 +68,7 @@ spec:
 apiVersion: elbv2.services.k8s.aws/v1alpha1
 kind: TargetGroup
 metadata:
-  name: {{ $n }}-tg-{{ $key }}
+  name: {{ printf "%v-tg-%v" $n $key | quote }}
   namespace: {{ $ns }}
   {{- with $r }}
   annotations:
@@ -131,7 +131,7 @@ spec:
 apiVersion: elbv2.services.k8s.aws/v1alpha1
 kind: Listener
 metadata:
-  name: {{ $n }}-ls-{{ $key }}
+  name: {{ printf "%v-ls-%v" $n $key | quote }}
   namespace: {{ $ns }}
   {{- with $r }}
   annotations:
@@ -142,7 +142,7 @@ metadata:
 spec:
   loadBalancerRef:
     from:
-      name: {{ $n }}-lb
+      name: {{ printf "%v-lb" $n | quote }}
   port: {{ $ls.port | default $defPort }}
   protocol: {{ $ls.protocol | default $defProto | quote }}
   {{- with $ls.ssl_policy }}
@@ -159,7 +159,7 @@ spec:
         targetGroups:
           - targetGroupRef:
               from:
-                name: {{ $n }}-tg-{{ $fwdKey }}
+                name: {{ printf "%v-tg-%v" $n $fwdKey | quote }}
       {{- end }}
   {{- if $ls.tags }}
   tags:

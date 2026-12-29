@@ -19,7 +19,7 @@ key pair name) are passed through as IDs/ARNs and are NOT created by this stack.
 apiVersion: ec2.services.k8s.aws/v1alpha1
 kind: LaunchTemplate
 metadata:
-  name: {{ $n }}-lt
+  name: {{ printf "%v-lt" $n | quote }}
   namespace: {{ $ns }}
   {{- with $r }}
   annotations:
@@ -66,7 +66,7 @@ spec:
 apiVersion: autoscaling.services.k8s.aws/v1alpha1
 kind: AutoScalingGroup
 metadata:
-  name: {{ $n }}-asg
+  name: {{ printf "%v-asg" $n | quote }}
   namespace: {{ $ns }}
   {{- with $r }}
   annotations:

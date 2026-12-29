@@ -18,8 +18,9 @@
     },
     "name": {
       "type": "string",
+      "pattern": "^$|^[a-z0-9]([-a-z0-9.]*[a-z0-9])?$",
       "title": "name",
-      "description": "Name to use on IAM role created.",
+      "description": "Name to use on IAM role created. Lower-case letters, digits and hyphens, for example demo-1.",
       "default": ""
     },
     "path": {
