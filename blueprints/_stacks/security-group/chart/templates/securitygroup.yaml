@@ -19,7 +19,7 @@ listed CIDR to every rule that does not already set cidr_ipv4.
 apiVersion: ec2.services.k8s.aws/v1alpha1
 kind: SecurityGroup
 metadata:
-  name: {{ $n }}
+  name: {{ $n | quote }}
   namespace: {{ $ns }}
   {{- with $r }}
   annotations:

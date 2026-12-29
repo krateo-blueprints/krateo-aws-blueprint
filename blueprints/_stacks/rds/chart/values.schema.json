@@ -12,8 +12,9 @@
     },
     "identifier": {
       "type": "string",
+      "pattern": "^$|^[a-z0-9]([-a-z0-9.]*[a-z0-9])?$",
       "title": "identifier",
-      "description": "The name of the RDS instance.",
+      "description": "The name of the RDS instance. Lower-case letters, digits and hyphens, for example demo-1.",
       "default": ""
     },
     "engine": {
@@ -107,6 +108,7 @@
     },
     "port": {
       "type": "string",
+      "pattern": "^$|^[0-9]{1,5}$",
       "title": "port",
       "description": "The port on which the DB accepts connections."
     },

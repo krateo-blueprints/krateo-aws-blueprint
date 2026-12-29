@@ -12,8 +12,9 @@
     },
     "name": {
       "type": "string",
+      "pattern": "^$|^[a-z0-9]([-a-z0-9.]*[a-z0-9])?$",
       "title": "name",
-      "description": "The name of the LB. This name must be unique within your AWS account, can have a maximum of 32 characters, must contain only alphanumeric characters or hyphens, and must not begin or end with a hyphen.",
+      "description": "The name of the LB. This name must be unique within your AWS account, can have a maximum of 32 characters, must contain only alphanumeric characters or hyphens, and must not begin or end with a hyphen. Lower-case letters, digits and hyphens, for example demo-1.",
       "default": ""
     },
     "name_prefix": {
@@ -182,6 +183,7 @@
             "properties": {
               "target_group_key": {
                 "type": "string",
+                "pattern": "^$|^[a-z0-9]([-a-z0-9.]*[a-z0-9])?$",
                 "description": "Key of the target group (from the `target_groups` map) to forward traffic to. Wired via the ACK Listener forward action `targetGroupRef`."
               }
             }

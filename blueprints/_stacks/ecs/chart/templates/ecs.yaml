@@ -16,7 +16,7 @@ as IDs/ARNs — this stack does NOT create VPC/subnets/security-groups/IAM-roles
 apiVersion: ecs.services.k8s.aws/v1alpha1
 kind: Cluster
 metadata:
-  name: {{ $cn }}-cluster
+  name: {{ printf "%v-cluster" $cn | quote }}
   namespace: {{ $ns }}
   {{- with $r }}
   annotations:
@@ -60,7 +60,7 @@ spec:
 apiVersion: ecs.services.k8s.aws/v1alpha1
 kind: TaskDefinition
 metadata:
-  name: {{ $family }}-taskdef
+  name: {{ printf "%v-taskdef" $family | quote }}
   namespace: {{ $ns }}
   {{- with $r }}
   annotations:
@@ -108,7 +108,7 @@ spec:
 apiVersion: ecs.services.k8s.aws/v1alpha1
 kind: Service
 metadata:
-  name: {{ $cn }}-service
+  name: {{ printf "%v-service" $cn | quote }}
   namespace: {{ $ns }}
   {{- with $r }}
   annotations:
@@ -120,10 +120,10 @@ spec:
   name: {{ printf "%s-service" $cn | quote }}
   clusterRef:
     from:
-      name: {{ $cn }}-cluster
+      name: {{ printf "%v-cluster" $cn | quote }}
   taskDefinitionRef:
     from:
-      name: {{ $family }}-taskdef
+      name: {{ printf "%v-taskdef" $family | quote }}
   desiredCount: {{ .Values.desired_count | default 1 }}
   {{- with .Values.launch_type }}
   launchType: {{ . | quote }}

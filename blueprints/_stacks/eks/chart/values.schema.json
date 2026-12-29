@@ -12,8 +12,9 @@
     },
     "name": {
       "type": "string",
+      "pattern": "^$|^[a-z0-9]([-a-z0-9.]*[a-z0-9])?$",
       "title": "name",
-      "description": "Name of the EKS cluster.",
+      "description": "Name of the EKS cluster. Lower-case letters, digits and hyphens, for example demo-1.",
       "default": ""
     },
     "kubernetes_version": {
@@ -101,8 +102,9 @@
     },
     "node_group_name": {
       "type": "string",
+      "pattern": "^$|^[a-z0-9]([-a-z0-9.]*[a-z0-9])?$",
       "title": "node_group_name",
-      "description": "Name of the managed node group (the map key under the TF `eks_managed_node_groups` input). Defaults to `<name>-default` when empty.",
+      "description": "Name of the managed node group (the map key under the TF `eks_managed_node_groups` input). Defaults to `<name>-default` when empty. Lower-case letters, digits and hyphens, for example demo-1.",
       "default": ""
     },
     "node_ami_type": {
