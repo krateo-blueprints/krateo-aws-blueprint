@@ -1,0 +1,28 @@
+{{- /*
+Text fields hold one line. The form checks the fields it lists, but everything under "ack" is forwarded, also what it doesn't list, so all of it
+is checked here. Left out is what the upstream chart writes as a block or in quotes. Of labels and annotations only the names are checked.
+*/ -}}
+{{- define "krateo-aws-ack-keyspaces.text" -}}
+{{- $block := list "/resources" "/deployment/affinity" "/deployment/extraEnvVars" "/deployment/extraVolumeMounts" "/deployment/extraVolumes" "/deployment/nodeSelector" "/deployment/strategy" "/deployment/tolerations" }}
+{{- $quoted := list "/role/labels" "/deployment/labels" "/deployment/annotations" "/serviceAccount/annotations" }}
+{{- if kindIs "string" .value }}
+{{- if regexMatch "[\\x00-\\x1f\\x7f-\\x9f\u2028\u2029\ufeff]" .value }}
+{{- fail "a text field has a line break or another control character. Write it on one line" }}
+{{- end }}
+{{- else if kindIs "map" .value }}
+{{- $path := .path }}
+{{- range $key, $value := .value }}
+{{- include "krateo-aws-ack-keyspaces.text" (dict "path" "" "value" $key) }}
+{{- $at := printf "%s/%s" $path ($key | replace "/" "") }}
+{{- if not (or (has $at $block) (and (has $path $quoted) (kindIs "string" $value))) }}
+{{- include "krateo-aws-ack-keyspaces.text" (dict "path" $at "value" $value) }}
+{{- end }}
+{{- end }}
+{{- else if kindIs "slice" .value }}
+{{- $path := .path }}
+{{- range .value }}
+{{- include "krateo-aws-ack-keyspaces.text" (dict "path" (printf "%s/-" $path) "value" .) }}
+{{- end }}
+{{- end }}
+{{- end }}
+{{- include "krateo-aws-ack-keyspaces.text" (dict "path" "" "value" .Values.ack) }}

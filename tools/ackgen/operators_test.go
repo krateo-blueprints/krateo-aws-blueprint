@@ -177,8 +177,8 @@ func TestWrapperShapeIsUniform(t *testing.T) {
 			continue
 		}
 		for _, f := range own {
-			if f.Name() != "definitions.yaml" && f.Name() != "once.yaml" {
-				t.Errorf("%s/templates/%s: a wrapper only has its two guards", dir, f.Name())
+			if f.Name() != "definitions.yaml" && f.Name() != "once.yaml" && f.Name() != "text.yaml" {
+				t.Errorf("%s/templates/%s: a wrapper only has its three guards", dir, f.Name())
 			}
 		}
 
