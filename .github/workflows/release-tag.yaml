@@ -156,7 +156,7 @@ jobs:
   # there without a compositiondefinition.yaml the channel gate requires.
   publish-blueprints:
     needs: package-and-push
-    uses: krateo-blueprints/charts/.github/workflows/publish-chart.yaml@b93c2a34f240cbc85e9e3f22e7c8df7d89eba74c # 1.15.2
+    uses: krateo-blueprints/charts/.github/workflows/publish-chart.yaml@c7760fdb41194111ab3672fcf07e525321a5fa7d # main 2026-12-31
     permissions:
       contents: read
     with:
@@ -171,7 +171,7 @@ jobs:
   # hard-errors on ("::error::<name>: no compositiondefinition.yaml") — they belong in operators.
   publish-operators:
     needs: package-and-push
-    uses: krateo-blueprints/charts/.github/workflows/publish-chart.yaml@b93c2a34f240cbc85e9e3f22e7c8df7d89eba74c # 1.15.2
+    uses: krateo-blueprints/charts/.github/workflows/publish-chart.yaml@c7760fdb41194111ab3672fcf07e525321a5fa7d # main 2026-12-31
     permissions:
       contents: read
     with:
