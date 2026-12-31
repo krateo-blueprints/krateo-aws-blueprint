@@ -21,7 +21,7 @@ home: https://krateo.io
 # An ABSOLUTE https URL serving the image itself. A /blob/ URL is a GitHub HTML page, not an SVG:
 # publish-chart.yaml's channel gate only checks the https scheme, so a blob URL passes the gate and
 # renders a broken Marketplace card with nothing failing. Must also be the canonical org.
-icon: "https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg"
+icon: "https://raw.githubusercontent.com/krateo-platformops/.github/f3ec1b9a1b91c76c58a4957a17c19a72c1e852f1/brand/logo.svg"
 keywords:
   - aws
   - alb
