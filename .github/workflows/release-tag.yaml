@@ -107,7 +107,14 @@ jobs:
             # the upstream ACK controller chart as a gitignored dependency, fetched before this step.
             # Without it the .tgz ships empty and the controller is never deployed; helm package refuses that.
             helm package "${chart}" --destination .
-            bash "${CHART_PUSH}" "${name}-${VERSION}.tgz" "${OCI_REPO}"
+            # A release pushes hundreds of packages, and the registry now and then loses a part of one. The same archive again
+            # gives the same digest, so a repeat can't change anything that is already there.
+            for wait in 10 30 60 0; do
+              bash "${CHART_PUSH}" "${name}-${VERSION}.tgz" "${OCI_REPO}" && break
+              [ "${wait}" != 0 ] || { echo "::error::${name} could not be pushed in 4 attempts"; exit 1; }
+              echo "::warning::${name}: the push failed, next attempt in ${wait} seconds"
+              sleep "${wait}"
+            done
             echo "Published ${OCI_REPO}/${name}:${VERSION}"
             # Same bytes to the publisher. operator/ charts are the controllers that reconcile these
             # blueprints and go to the operators channel; blueprints/ to blueprints.
