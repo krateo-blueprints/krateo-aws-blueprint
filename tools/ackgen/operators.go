@@ -177,8 +177,8 @@ func sharedVersion(list *operatorList) string {
 	return list.Controllers[0].Version
 }
 
-// operatorFiles is everything in a wrapper. What it deploys comes from the upstream dependency; its own two
-// templates only refuse: old or missing definitions, and a second installation.
+// operatorFiles is everything in a wrapper. What it deploys comes from the upstream dependency; its own three
+// templates only refuse: old or missing definitions, a second installation, and text that isn't on one line.
 var operatorFiles = []struct{ tmpl, dst string }{
 	{"operator-chart.yaml.tmpl", "Chart.yaml"},
 	{"operator-values.yaml.tmpl", "values.yaml"},
@@ -186,6 +186,7 @@ var operatorFiles = []struct{ tmpl, dst string }{
 	{"operator-readme.md.tmpl", "README.md"},
 	{"operator-definitions.yaml.tmpl", "templates/definitions.yaml"},
 	{"once.yaml.tmpl", "templates/once.yaml"},
+	{"text.yaml.tmpl", "templates/text.yaml"},
 }
 
 func writeOperator(dir string, data operatorData) error {

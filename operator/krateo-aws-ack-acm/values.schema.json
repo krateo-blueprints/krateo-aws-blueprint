@@ -20,10 +20,12 @@
           "properties": {
             "region": {
               "type": "string",
+              "pattern": "^[^\\x00-\\x1f\\x7f-\\x9f\u2028\u2029\ufeff]*$",
               "description": "Default AWS region for this controller. Overridden per Composition by each blueprint's region field, which renders as the services.k8s.aws/region annotation."
             },
             "endpoint_url": {
               "type": "string",
+              "pattern": "^[^\\x00-\\x1f\\x7f-\\x9f\u2028\u2029\ufeff]*$",
               "description": "Non-default AWS endpoint (FIPS, VPC endpoint, localstack). Empty uses the public endpoints."
             },
             "credentials": {
@@ -32,14 +34,17 @@
               "properties": {
                 "secretName": {
                   "type": "string",
+                  "pattern": "^[^\\x00-\\x1f\\x7f-\\x9f\u2028\u2029\ufeff]*$",
                   "description": "Name of a Secret in the namespace of this installation. Create it first. Its key, named in secretKey, holds an AWS credentials file: a line [default], then aws_access_key_id and aws_secret_access_key. Leave empty when using IRSA or EKS Pod Identity."
                 },
                 "secretKey": {
                   "type": "string",
+                  "pattern": "^[^\\x00-\\x1f\\x7f-\\x9f\u2028\u2029\ufeff]*$",
                   "description": "Key inside that Secret whose value is the credentials file."
                 },
                 "profile": {
                   "type": "string",
+                  "pattern": "^[^\\x00-\\x1f\\x7f-\\x9f\u2028\u2029\ufeff]*$",
                   "description": "Profile to select from the credentials file."
                 }
               }
@@ -71,6 +76,7 @@
         },
         "watchNamespace": {
           "type": "string",
+          "pattern": "^[^\\x00-\\x1f\\x7f-\\x9f\u2028\u2029\ufeff]*$",
           "description": "Only read when installScope is namespace. Empty means the release namespace."
         },
         "deletionPolicy": {
