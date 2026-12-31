@@ -109,9 +109,9 @@ jobs:
             helm package "${chart}" --destination .
             # A release pushes hundreds of packages, and the registry now and then loses a part of one. The same archive again
             # gives the same digest, so a repeat can't change anything that is already there.
-            for wait in 10 30 60 0; do
+            for wait in 10 30 60 180 0; do
               bash "${CHART_PUSH}" "${name}-${VERSION}.tgz" "${OCI_REPO}" && break
-              [ "${wait}" != 0 ] || { echo "::error::${name} could not be pushed in 4 attempts"; exit 1; }
+              [ "${wait}" != 0 ] || { echo "::error::${name} could not be pushed in 5 attempts"; exit 1; }
               echo "::warning::${name}: the push failed, next attempt in ${wait} seconds"
               sleep "${wait}"
             done
